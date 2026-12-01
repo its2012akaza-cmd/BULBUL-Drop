@@ -1,1 +1,2053 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulbul Drop — Eng Zamonaviy Keyslar Platformasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Asosiy ranglar va o'yin uslubi */
+        :root {
+            --bg-dark: #0d0f1a;
+            --card-bg: #16192b;
+            --card-hover: #1e223a;
+            --neon-cyan: #00f3ff;
+            --neon-purple: #a855f7;
+            --neon-gold: #fbbf24;
+        }
 
+        body {
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.08) 0%, transparent 40%);
+        }
+
+        .font-gaming {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* Neon effektlar */
+        .neon-text-gradient {
+            background: linear-gradient(90deg, #00f3ff, #a855f7, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        .glow-gold {
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+        }
+
+        /* Rarity (Nodirlik) ranglari va chegaralari */
+        .rarity-common { border-bottom: 4px solid #94a3b8; background: linear-gradient(180deg, rgba(148,163,184,0.05) 0%, rgba(148,163,184,0.2) 100%); }
+        .rarity-rare { border-bottom: 4px solid #3b82f6; background: linear-gradient(180deg, rgba(59,130,246,0.05) 0%, rgba(59,130,246,0.25) 100%); }
+        .rarity-epic { border-bottom: 4px solid #a855f7; background: linear-gradient(180deg, rgba(168,85,247,0.05) 0%, rgba(168,85,247,0.28) 100%); }
+        .rarity-legendary { border-bottom: 4px solid #fbbf24; background: linear-gradient(180deg, rgba(251,191,36,0.08) 0%, rgba(251,191,36,0.32) 100%); }
+        .rarity-mythic { border-bottom: 4px solid #ef4444; background: linear-gradient(180deg, rgba(239,68,68,0.1) 0%, rgba(239,68,68,0.35) 100%); }
+
+        .badge-common { background-color: #475569; color: #f1f5f9; }
+        .badge-rare { background-color: #2563eb; color: #eff6ff; }
+        .badge-epic { background-color: #9333ea; color: #faf5ff; }
+        .badge-legendary { background-color: #d97706; color: #fffbeb; }
+        .badge-mythic { background-color: #dc2626; color: #fef2f2; }
+
+        /* Keys kartochkasi animatsiyasi */
+        .case-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .case-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 30px -10px rgba(0, 243, 255, 0.25);
+            border-color: rgba(0, 243, 255, 0.5);
+        }
+        .case-card:hover .case-art {
+            transform: scale(1.1) rotate(3deg);
+        }
+        .case-art {
+            transition: transform 0.4s ease;
+        }
+
+        /* Ruletka konteyneri */
+        .roulette-window {
+            position: relative;
+            overflow: hidden;
+            mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+        }
+
+        .roulette-track {
+            display: flex;
+            will-change: transform;
+        }
+
+        /* Markaziy ko'rsatkich chizig'i */
+        .center-pin {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: linear-gradient(180deg, #00f3ff, #fbbf24, #00f3ff);
+            transform: translateX(-50%);
+            z-index: 20;
+            box-shadow: 0 0 15px #00f3ff, 0 0 25px #fbbf24;
+        }
+        .center-pin::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 12px solid #00f3ff;
+        }
+        .center-pin::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 12px solid #00f3ff;
+        }
+
+        /* Jonli lenta animatsiyasi */
+        @keyframes slideInDrop {
+            0% { opacity: 0; transform: translateX(-30px) scale(0.9); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        .live-drop-item {
+            animation: slideInDrop 0.4s ease-out forwards;
+        }
+
+        /* Yutuq modalidagi nur aylanishi */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .sunburst-bg {
+            animation: spinSlow 12s linear infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0d0f1a; }
+        ::-webkit-scrollbar-thumb { background: #262b47; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b426b; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+
+    <!-- JONLI LENTA (LIVE DROP TICKER) -->
+    <div class="bg-[#090b14] border-b border-slate-800/80 py-2 px-3 overflow-hidden">
+        <div class="max-w-7xl mx-auto flex items-center gap-3">
+            <div class="flex items-center gap-2 shrink-0 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase">JONLI LENTA</span>
+            </div>
+            <div id="live-ticker-container" class="flex items-center gap-2.5 overflow-x-auto py-0.5">
+                <!-- JS orqali dinamik to'ldiriladi -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ASOSIY HEADER (NAVBAR) -->
+    <header class="sticky top-0 z-40 bg-[#0d0f1a]/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Logotip: Bulbul Drop -->
+            <button onclick="switchTab('cases')" class="flex items-center gap-3 group text-left focus:outline-none">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-purple-600 to-amber-500 p-[2px] shadow-lg group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-[#131629] rounded-[10px] flex items-center justify-center">
+                        <!-- Custom SVG Nightingale / Bulbul Icon -->
+                        <svg class="w-7 h-7 text-cyan-400 group-hover:text-amber-400 transition-colors" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M52 16C46 14 40 16 36 20C31 15 22 14 14 18C18 21 21 25 22 30C16 32 11 37 9 44C16 43 22 41 27 38C30 44 37 48 45 48C43 43 43 38 45 34C50 32 54 27 56 21L60 19L55 17C54 16.5 53 16.2 52 16Z" fill="url(#bulbul_grad)" stroke="#00f3ff" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="48" cy="21" r="2" fill="#ffffff"/>
+                            <path d="M24 26C29 25 34 27 37 31" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="bulbul_grad" x1="9" y1="14" x2="60" y2="48" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#00f3ff" stop-opacity="0.4"/>
+                                    <stop offset="0.5" stop-color="#a855f7" stop-opacity="0.6"/>
+                                    <stop offset="1" stop-color="#fbbf24" stop-opacity="0.8"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight font-gaming uppercase neon-text-gradient">
+                        BULBUL DROP
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium -mt-1">Omad qushini qo'lga kirit!</p>
+                </div>
+            </button>
+
+            <!-- Navigatsiya Tugmalari -->
+            <nav class="flex items-center bg-[#16192b] p-1 rounded-xl border border-slate-800 order-3 sm:order-2 w-full sm:w-auto justify-around sm:justify-start overflow-x-auto">
+                <button id="nav-cases" onclick="switchTab('cases')" class="nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-cyan-300 border border-cyan-500/30 shrink-0">
+                    <span>📦</span> Keyslar
+                </button>
+                <button id="nav-inventory" onclick="switchTab('inventory')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition-all shrink-0">
+                    <span>🎒</span> Inventar
+                    <span id="inv-badge" class="bg-purple-600 text-white text-xs px-2 py-0.5 rounded-full font-extrabold">0</span>
+                </button>
+                <button id="nav-bonus" onclick="switchTab('bonus')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition-all shrink-0">
+                    <span>🎁</span> Bepul Bonus
+                </button>
+                <button id="nav-admin" onclick="openAdminAccess()" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-bold text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition-all shrink-0">
+                    <span>🛡️</span> Admin Panel
+                </button>
+            </nav>
+
+            <!-- O'ng tomon: Ovoz va Balans -->
+            <div class="flex items-center gap-2.5 order-2 sm:order-3">
+                <!-- Ovozni yoqish/o'chirish -->
+                <button id="mute-btn" onclick="toggleMute()" title="Ovozni boshqarish" class="p-2.5 rounded-xl bg-[#16192b] hover:bg-[#1e223a] border border-slate-800 text-slate-300 transition-colors">
+                    <span id="mute-icon">🔊</span>
+                </button>
+
+                <!-- Balans paneli -->
+                <div class="flex items-center bg-[#16192b] border border-amber-500/30 rounded-xl pl-3.5 pr-1.5 py-1.5 gap-3 shadow-inner">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Balans</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-amber-400 text-sm">🪙</span>
+                            <span id="user-balance" class="font-gaming font-bold text-lg text-amber-300 leading-none">5,000</span>
+                        </div>
+                    </div>
+                    <button onclick="openTopUpModal()" title="Balansni to'ldirish" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-lg flex items-center justify-center shadow-md active:scale-95 transition-transform">
+                        +
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- XABARNOMA TOAST (Alert o'rniga) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ASOSIY KONTENT QISMI -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1-BO'LIM: KEYSLAR RO'YXATI -->
+        <section id="view-cases" class="space-y-8">
+            <!-- Banner -->
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#171b31] via-[#22193d] to-[#162436] border border-purple-500/20 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
+                <div class="space-y-3 text-center md:text-left max-w-xl z-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-wider">
+                        ✨ Yangi Mavsum: Oltin Bulbul
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black font-gaming uppercase tracking-wide text-white">
+                        Qutilarni oching va <span class="text-amber-400">Afsonaviy</span> buyumlarni yuting!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base">
+                        Har bir keysda noyob sovg'alar yashiringan. Omadingizni sinab ko'ring, inventaringizni boyiting yoki yutuqlarni tangaga almashtiring.
+                    </p>
+                </div>
+                <div class="flex items-center gap-4 z-10">
+                    <button onclick="openCaseDetail('daily_free')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg glow-gold transition-all active:scale-95 flex items-center gap-2">
+                        <span>🎁</span> Bepul Keysni Ochish
+                    </button>
+                </div>
+                <!-- Dekorativ fon doiralari -->
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute left-1/3 -top-10 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            </div>
+
+            <!-- Keyslar Gridi -->
+            <div>
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-xl font-bold flex items-center gap-2">
+                        <span class="w-1.5 h-6 bg-cyan-400 rounded-full"></span>
+                        Mashhur Keyslar
+                    </h3>
+                    <span id="total-cases-count" class="text-xs text-slate-400">Jami 6 ta keys mavjud</span>
+                </div>
+
+                <div id="cases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- JS orqali keys kartochkalari yaratiladi -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2-BO'LIM: KEYS OCHISH OYNASI (ROULETTE VIEW) -->
+        <section id="view-case-open" class="hidden space-y-6">
+            <!-- Orqaga tugmasi va Keys nomi -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-[#16192b] p-4 rounded-2xl border border-slate-800">
+                <button onclick="switchTab('cases')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors">
+                    <span>⬅️</span> Barcha keyslarga qaytish
+                </button>
+                <div class="text-center">
+                    <h2 id="active-case-title" class="text-xl sm:text-2xl font-black font-gaming uppercase text-white tracking-wide">Keys Nomi</h2>
+                    <p id="active-case-subtitle" class="text-xs text-slate-400">Omadingizni sinab ko'ring</p>
+                </div>
+                <div class="flex items-center gap-2 bg-[#0d0f1a] px-3.5 py-2 rounded-xl border border-slate-800">
+                    <span class="text-xs text-slate-400">Narxi:</span>
+                    <span id="active-case-price-badge" class="font-gaming font-bold text-amber-400 text-base">100 🪙</span>
+                </div>
+            </div>
+
+            <!-- Ruletka (Spinner) Bloki -->
+            <div class="bg-[#131626] border-2 border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+                <!-- Ruletka oynasi -->
+                <div class="roulette-window w-full h-44 sm:h-48 bg-[#0a0c14] rounded-xl border border-slate-800 flex items-center relative">
+                    <div class="center-pin"></div>
+                    <div id="roulette-track" class="roulette-track items-center h-full px-2">
+                        <!-- Ruletka elementlari JS orqali generatsiya qilinadi -->
+                    </div>
+                </div>
+
+                <!-- Boshqaruv tugmalari -->
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button id="spin-btn" onclick="startSpin()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-black text-base sm:text-lg tracking-wide uppercase shadow-lg glow-cyan transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5">
+                        <span>🎲</span> <span id="spin-btn-text">Keysni Ochish (100 🪙)</span>
+                    </button>
+
+                    <!-- Tez ochish (Fast Open) o'tkazgichi -->
+                    <label class="flex items-center gap-3 bg-[#1a1e33] px-4 py-3.5 rounded-xl border border-slate-700/70 cursor-pointer select-none hover:border-cyan-500/40 transition-colors">
+                        <input type="checkbox" id="fast-open-toggle" class="w-4 h-4 accent-cyan-400 rounded cursor-pointer">
+                        <span class="text-sm font-semibold text-slate-200">⚡ Tez ochish</span>
+                    </label>
+                </div>
+
+                <!-- Bepul keys taymeri (faqat bepul keys uchun ko'rinadi) -->
+                <div id="free-case-cooldown-box" class="hidden mt-4 text-center">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+                        ⏳ Keyingi bepul ochishgacha: <strong id="cooldown-timer-text">00:00</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Keys ichidagi barcha buyumlar ro'yxati -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold flex items-center gap-2 text-slate-200">
+                    <span>📋</span> Keys tarkibidagi buyumlar:
+                </h3>
+                <div id="case-contents-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <!-- JS orqali to'ldiriladi -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-BO'LIM: INVENTAR (INVENTORY) -->
+        <section id="view-inventory" class="hidden space-y-6">
+            <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-black font-gaming uppercase text-white flex items-center gap-2">
+                        <span>🎒</span> Mening Inventarim
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Yutib olingan barcha buyumlaringiz shu yerda saqlanadi. Ularni istalgan vaqtda tangaga sotishingiz mumkin.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                    <div class="bg-[#0d0f1a] px-4 py-2.5 rounded-xl border border-slate-800">
+                        <span class="text-xs text-slate-400 block">Umumiy qiymati:</span>
+                        <span id="inventory-total-value" class="font-gaming font-bold text-lg text-amber-400">0 🪙</span>
+                    </div>
+                    <button id="sell-all-btn" onclick="sellAllInventory()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-bold text-sm shadow-lg transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                        💰 Hammasini sotish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Inventar buyumlari gridi -->
+            <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <!-- JS orqali to'ldiriladi -->
+            </div>
+
+            <!-- Bo'sh inventar holati -->
+            <div id="inventory-empty" class="hidden text-center py-16 bg-[#16192b]/50 rounded-2xl border border-dashed border-slate-800">
+                <div class="text-5xl mb-3">📭</div>
+                <h3 class="text-lg font-bold text-slate-200">Inventaringiz hozircha bo'sh</h3>
+                <p class="text-sm text-slate-400 max-w-md mx-auto mt-1 mb-5">
+                    Keyslarni oching va noyob buyumlarni qo'lga kiriting!
+                </p>
+                <button onclick="switchTab('cases')" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors">
+                    Keyslarga o'tish
+                </button>
+            </div>
+        </section>
+
+        <!-- 4-BO'LIM: BEPUL BONUS (DAILY SPIN / PROMO) -->
+        <section id="view-bonus" class="hidden space-y-6">
+            <div class="max-w-3xl mx-auto bg-[#16192b] border border-purple-500/30 rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-2xl relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase">
+                    🌟 Kundalik Omad Charxi
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black font-gaming uppercase text-white">
+                    Bepul Tangalar Yutib Oling!
+                </h2>
+                <p class="text-slate-400 text-sm max-w-lg mx-auto">
+                    Har 60 soniyada bir marta omad tugmasini bosing va hisobingizga <strong class="text-amber-400">100 dan 1,000 gacha</strong> bepul tanga qo'shib oling!
+                </p>
+
+                <!-- Bonus sovrinlar ko'rsatkichi -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto">
+                    <div class="bg-[#0d0f1a] border border-slate-800 p-3 rounded-xl">
+                        <div class="text-xl mb-1">🪙</div>
+                        <div class="font-gaming font-bold text-slate-200">+150 Tanga</div>
+                        <div class="text-[11px] text-slate-500">Oddiy</div>
+                    </div>
+                    <div class="bg-[#0d0f1a] border border-blue-500/30 p-3 rounded-xl">
+                        <div class="text-xl mb-1">💰</div>
+                        <div class="font-gaming font-bold text-blue-400">+300 Tanga</div>
+                        <div class="text-[11px] text-slate-500">Noyob</div>
+                    </div>
+                    <div class="bg-[#0d0f1a] border border-purple-500/30 p-3 rounded-xl">
+                        <div class="text-xl mb-1">💎</div>
+                        <div class="font-gaming font-bold text-purple-400">+600 Tanga</div>
+                        <div class="text-[11px] text-slate-500">Epik</div>
+                    </div>
+                    <div class="bg-[#0d0f1a] border border-amber-500/40 p-3 rounded-xl">
+                        <div class="text-xl mb-1">👑</div>
+                        <div class="font-gaming font-bold text-amber-400">+1,000 Tanga</div>
+                        <div class="text-[11px] text-slate-500">Jekpot</div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button id="claim-bonus-btn" onclick="claimDailyBonus()" class="px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-base uppercase tracking-wide shadow-lg glow-cyan transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        🎁 Bonusni Olish
+                    </button>
+                    <p id="bonus-timer-msg" class="text-xs text-amber-400 mt-3 font-medium hidden">
+                        Keyingi bonusgacha: <span id="bonus-countdown">60</span> soniya
+                    </p>
+                </div>
+
+                <!-- Promokod kiritish qismi -->
+                <div class="border-t border-slate-800 pt-6 max-w-md mx-auto">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Maxsus Promokod bormi? (Sinab ko'ring: <span class="text-cyan-400 select-all">BULBUL2026</span>)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="promo-input" placeholder="Promokodni kiriting..." class="flex-1 bg-[#0d0f1a] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 uppercase">
+                        <button onclick="applyPromoCode()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition-colors">
+                            Faollashtirish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5-BO'LIM: ADMIN PANEL -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Admin Sarlavha va Chiqish -->
+            <div class="bg-gradient-to-r from-[#191c30] to-[#231938] border border-amber-500/30 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">
+                        🛡️
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xl sm:text-2xl font-black font-gaming uppercase text-white">Bulbul Drop — Admin Panel</h2>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase border border-emerald-500/30">Faol</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">Platforma statistikasi, keyslar, ehtimolliklar va promokodlarni to'liq boshqarish markazi</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button onclick="lockAdminPanel()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition-colors">
+                        🔒 Qulflash
+                    </button>
+                    <button onclick="switchTab('cases')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors">
+                        ⬅️ O'yinga qaytish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Ichki Menyusi (Sub-tabs) -->
+            <div class="flex items-center gap-2 overflow-x-auto bg-[#16192b] p-1.5 rounded-2xl border border-slate-800">
+                <button onclick="switchAdminSubTab('stats')" id="admin-sub-stats" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition-all shrink-0">
+                    📊 Statistika & Balans
+                </button>
+                <button onclick="switchAdminSubTab('cases')" id="admin-sub-cases" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all shrink-0">
+                    📦 Keyslar & Ehtimollik
+                </button>
+                <button onclick="switchAdminSubTab('promos')" id="admin-sub-promos" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all shrink-0">
+                    🎟️ Promokodlar
+                </button>
+                <button onclick="switchAdminSubTab('logs')" id="admin-sub-logs" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all shrink-0">
+                    📜 Yutuqlar Tarixi & Jonli Lenta
+                </button>
+            </div>
+
+            <!-- ADMIN 1-TAB: STATISTIKA VA BALANS BOSHQARUVI -->
+            <div id="admin-panel-stats" class="space-y-6">
+                <!-- Statistika Kartochkalari -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-4">
+                        <div class="text-xs text-slate-400 font-semibold">Ochilgan keyslar</div>
+                        <div id="stat-cases-opened" class="text-2xl font-black font-gaming text-cyan-400 mt-1">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Jami urinishlar soni</div>
+                    </div>
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-4">
+                        <div class="text-xs text-slate-400 font-semibold">Sarflangan tangalar</div>
+                        <div id="stat-coins-spent" class="text-2xl font-black font-gaming text-rose-400 mt-1">0 🪙</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Keyslar uchun to'langan</div>
+                    </div>
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-4">
+                        <div class="text-xs text-slate-400 font-semibold">Sotuvdan tushum</div>
+                        <div id="stat-coins-earned" class="text-2xl font-black font-gaming text-emerald-400 mt-1">0 🪙</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Buyum sotishdan olingan</div>
+                    </div>
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-4">
+                        <div class="text-xs text-slate-400 font-semibold">Joriy balans</div>
+                        <div id="stat-current-balance" class="text-2xl font-black font-gaming text-amber-400 mt-1">5,000 🪙</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Foydalanuvchi hisobi</div>
+                    </div>
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-4">
+                        <div class="text-xs text-slate-400 font-semibold">Inventardagi buyumlar</div>
+                        <div id="stat-inv-count" class="text-2xl font-black font-gaming text-purple-400 mt-1">0 ta</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Saqlangan sovg'alar</div>
+                    </div>
+                </div>
+
+                <!-- Balans va Ma'lumotlarni Boshqarish -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Balans o'zgartirish -->
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>💰</span> Foydalanuvchi Balansini Boshqarish
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            Istalgan miqdorni kiriting va balansga qo'shing, ayiring yoki aniq qiymat o'rnating.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="number" id="admin-balance-amount" placeholder="Miqdor (masalan: 5000)" class="flex-1 bg-[#0d0f1a] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="adminModifyBalance('add')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-colors">
+                                + Qo'shish
+                            </button>
+                            <button onclick="adminModifyBalance('sub')" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition-colors">
+                                - Ayirish
+                            </button>
+                            <button onclick="adminModifyBalance('set')" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors">
+                                = O'rnatish
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tizimni tozalash va PIN sozlamasi -->
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <span>⚙️</span> Tizim Sozlamalari & Reset
+                            </h3>
+                            <div class="flex gap-2">
+                                <input type="text" id="admin-new-pin" maxlength="8" placeholder="Yangi Admin PIN (hozirgi: 1234)" class="flex-1 bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                <button onclick="adminChangePin()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition-colors">
+                                    PIN Saqlash
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-rose-400">Foydalanuvchi ma'lumotlarini tiklash</div>
+                                <div class="text-[11px] text-slate-500">Balansni 5,000 ga qaytaradi va inventarni tozalaydi</div>
+                            </div>
+                            <button onclick="adminResetUserData()" class="px-4 py-2.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-rose-200 font-bold text-xs transition-colors">
+                                🔄 Reset Qilish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN 2-TAB: KEYSLARNI TAHRIRLASH VA YANGI KEYS QO'SHISH -->
+            <div id="admin-panel-cases" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-[#16192b] border border-slate-800 rounded-2xl p-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Keyslar va Tushish Ehtimolini Boshqarish</h3>
+                        <p class="text-xs text-slate-400">Har bir keysning narxi, nomi va ichidagi buyumlarning tushish vaznini (ehtimollik %) o'zgartiring.</p>
+                    </div>
+                    <div class="flex gap-2.5">
+                        <button onclick="adminResetCasesToDefault()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors">
+                            ↩️ Standart keyslarga qaytarish
+                        </button>
+                        <button onclick="toggleNewCaseForm()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-extrabold shadow-lg transition-all">
+                            ➕ Yangi Keys Qo'shish
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Yangi Keys Qo'shish Formasi (Yashirin) -->
+                <div id="new-case-form-box" class="hidden bg-[#131629] border border-cyan-500/40 rounded-2xl p-6 space-y-4">
+                    <h4 class="text-base font-bold text-cyan-300">✨ Yangi Maxsus Keys Yaratish</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Keys nomi</label>
+                            <input type="text" id="new-case-name" placeholder="Masalan: Olmos Bulbul" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Tavsifi</label>
+                            <input type="text" id="new-case-subtitle" placeholder="Qisqa izoh..." class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Ochish narxi (Tanga)</label>
+                            <input type="number" id="new-case-price" value="500" min="0" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Ikonka</label>
+                                <input type="text" id="new-case-icon" value="💎" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-2 py-2.5 text-sm text-center text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Badge</label>
+                                <input type="text" id="new-case-badge" value="YANGI" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-2 py-2.5 text-xs text-center text-white uppercase">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="toggleNewCaseForm()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Bekor qilish</button>
+                        <button onclick="adminCreateNewCase()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">✅ Keysni Yaratish</button>
+                    </div>
+                </div>
+
+                <!-- Mavjud Keyslar Ro'yxati (Tahrirlash uchun) -->
+                <div id="admin-cases-list" class="space-y-4">
+                    <!-- JS orqali dinamik chiziladi -->
+                </div>
+            </div>
+
+            <!-- ADMIN 3-TAB: PROMOKODLAR BOSHQARUVI -->
+            <div id="admin-panel-promos" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Yangi promokod yaratish -->
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-6 space-y-4 h-fit">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>🎟️</span> Yangi Promokod Yaratish
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Promokod kodi</label>
+                                <input type="text" id="admin-promo-code" placeholder="Masalan: SUPER777" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Mukofot miqdori (Tanga)</label>
+                                <input type="number" id="admin-promo-reward" value="1000" min="1" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Foydalanish limiti (marta)</label>
+                                <input type="number" id="admin-promo-limit" value="1" min="1" class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            </div>
+                            <button onclick="adminAddPromoCode()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg transition-all">
+                                ➕ Promokod Qo'shish
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Faol promokodlar ro'yxati -->
+                    <div class="lg:col-span-2 bg-[#16192b] border border-slate-800 rounded-2xl p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-white">Faol Promokodlar Ro'yxati</h3>
+                        <div id="admin-promos-list" class="space-y-2.5">
+                            <!-- JS orqali dinamik chiziladi -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN 4-TAB: YUTUQLAR TARIXI VA JONLI LENTA -->
+            <div id="admin-panel-logs" class="hidden space-y-6">
+                <!-- Jonli lenta boshqaruvi -->
+                <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>📡</span> Soxta Jonli Lenta (Live Ticker) Boshqaruvi
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Sayt tepasida boshqa o'yinchilar yutuqlarini avtomatik ko'rsatib turish rejimini yoqing yoki o'chiring.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="triggerManualFakeDrop()" class="px-4 py-2.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-colors">
+                            ⚡ 1 ta Drop chiqarish
+                        </button>
+                        <label class="flex items-center gap-2.5 bg-[#0d0f1a] px-4 py-2.5 rounded-xl border border-slate-700 cursor-pointer">
+                            <input type="checkbox" id="admin-live-feed-toggle" onchange="toggleLiveFeedSetting()" checked class="w-4 h-4 accent-emerald-400">
+                            <span class="text-xs font-bold text-white">Avto-lenta faol</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Ochilgan keyslar tarixi (Drop Logs) -->
+                <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-white">📜 Oxirgi Yutuqlar Tarixi (Drop Logs)</h3>
+                        <button onclick="clearDropLogs()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Tarixni tozalash</button>
+                    </div>
+                    <div id="admin-drop-logs-list" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                        <!-- JS orqali to'ldiriladi -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- YUTUQ MODALI (PRIZE POPUP) -->
+    <div id="prize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#16192b] border-2 border-amber-500/50 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative overflow-hidden shadow-2xl">
+            <div class="absolute inset-0 bg-gradient-to-b from-amber-500/10 via-purple-500/10 to-transparent pointer-events-none"></div>
+            
+            <span id="prize-rarity-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 badge-legendary">
+                Afsonaviy
+            </span>
+            
+            <h3 class="text-2xl font-black font-gaming uppercase text-white mb-2">Tabriklaymiz!</h3>
+            <p class="text-xs text-slate-400 mb-6">Siz quyidagi buyumni yutib oldingiz:</p>
+            
+            <div id="prize-visual-box" class="w-32 h-32 mx-auto rounded-2xl bg-[#0d0f1a] border border-slate-700 flex items-center justify-center text-6xl mb-4 shadow-inner">
+                👑
+            </div>
+            
+            <h4 id="prize-item-name" class="text-xl font-extrabold text-white mb-1">Buyum Nomi</h4>
+            <div class="text-amber-400 font-gaming font-bold text-lg mb-6">
+                Qiymati: <span id="prize-item-price">0</span> 🪙
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="keepPrizeInInventory()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg transition-all active:scale-95">
+                    🎒 Inventarga olish
+                </button>
+                <button onclick="sellPrizeImmediately()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg transition-all active:scale-95">
+                    💰 Sotish (<span id="prize-sell-btn-price">0</span> 🪙)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PIN KIRISH MODALI -->
+    <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#16192b] border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl mx-auto">
+                🔐
+            </div>
+            <div>
+                <h3 class="text-xl font-black font-gaming uppercase text-white">Admin Panelga Kirish</h3>
+                <p class="text-xs text-slate-400 mt-1">
+                    Davom etish uchun maxsus PIN-kodni kiriting.<br>
+                    <span class="text-amber-400">(Standart sinov PIN-kodi: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">1234</code>)</span>
+                </p>
+            </div>
+            <input type="password" id="admin-pin-input" onkeyup="if(event.key==='Enter') verifyAdminPin()" placeholder="PIN-kodni kiriting..." class="w-full bg-[#0d0f1a] border border-slate-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold text-white focus:outline-none focus:border-amber-400">
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeAdminPinModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold">
+                    Bekor qilish
+                </button>
+                <button onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-sm font-extrabold">
+                    Kirish 🔓
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BALANS TO'LDIRISH MODALI (DEMO TOP-UP) -->
+    <div id="topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#16192b] border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-black font-gaming uppercase text-white flex items-center gap-2">
+                    <span>🪙</span> Demo Balansni To'ldirish
+                </h3>
+                <button onclick="closeTopUpModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-400">
+                Bu o'yin rejimi bo'lganligi sababli, quyidagi paketlardan birini tanlab hisobingizga bepul demo tangalar qo'shishingiz mumkin:
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="addDemoCoins(1000)" class="p-4 rounded-xl bg-[#0d0f1a] hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/50 text-center transition-all">
+                    <div class="text-2xl mb-1">🪙</div>
+                    <div class="font-gaming font-bold text-lg text-amber-400">+1,000</div>
+                    <div class="text-[11px] text-emerald-400 font-semibold">Bepul olish</div>
+                </button>
+                <button onclick="addDemoCoins(5000)" class="p-4 rounded-xl bg-[#0d0f1a] hover:bg-slate-800/80 border border-slate-800 hover:border-purple-500/50 text-center transition-all">
+                    <div class="text-2xl mb-1">💰</div>
+                    <div class="font-gaming font-bold text-lg text-amber-400">+5,000</div>
+                    <div class="text-[11px] text-emerald-400 font-semibold">Bepul olish</div>
+                </button>
+                <button onclick="addDemoCoins(15000)" class="p-4 rounded-xl bg-[#0d0f1a] hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/50 text-center transition-all">
+                    <div class="text-2xl mb-1">💎</div>
+                    <div class="font-gaming font-bold text-lg text-amber-400">+15,000</div>
+                    <div class="text-[11px] text-emerald-400 font-semibold">Bepul olish</div>
+                </button>
+                <button onclick="addDemoCoins(50000)" class="p-4 rounded-xl bg-gradient-to-br from-amber-500/10 to-purple-500/10 hover:from-amber-500/20 hover:to-purple-500/20 border border-amber-500/40 text-center transition-all">
+                    <div class="text-2xl mb-1">👑</div>
+                    <div class="font-gaming font-bold text-lg text-amber-300">+50,000</div>
+                    <div class="text-[11px] text-amber-400 font-semibold">VIP Paket (Bepul)</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#090b14] border-t border-slate-800/80 py-6 px-4 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-gaming font-bold text-sm text-slate-300">BULBUL DROP</span>
+                <span>•</span>
+                <span>Barcha huquqlar himoyalangan © 2026</span>
+            </div>
+            <p class="text-center sm:text-right">
+                Ushbu platforma ko'ngilochar o'yin simulyatori hisoblanadi. Barcha tangalar va buyumlar virtualdir.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKASI -->
+    <script>
+        // ==========================================
+        // 1. O'YIN MA'LUMOTLARI (KEYSLAR VA BUYUMLAR)
+        // ==========================================
+        const RARITY_LABELS = {
+            common: 'Oddiy',
+            rare: 'Noyob',
+            epic: 'Epik',
+            legendary: 'Afsonaviy',
+            mythic: 'Mifik'
+        };
+
+        const DEFAULT_CASES_DATA = [
+            {
+                id: 'daily_free',
+                name: 'Bepul Kundalik Keys',
+                subtitle: 'Har 30 soniyada bepul oching',
+                price: 0,
+                isFree: true,
+                cooldownSec: 30,
+                accentColor: 'from-emerald-500 to-teal-600',
+                badge: 'BEPUL',
+                icon: '🎁',
+                items: [
+                    { id: 'f1', name: 'Bronza Pat', icon: '🪶', price: 25, rarity: 'common', weight: 45 },
+                    { id: 'f2', name: 'Kumush Tanga', icon: '🪙', price: 60, rarity: 'common', weight: 30 },
+                    { id: 'f3', name: 'Moviy Kristall', icon: '💠', price: 120, rarity: 'rare', weight: 15 },
+                    { id: 'f4', name: 'Sehrli Qafas', icon: '🏮', price: 250, rarity: 'epic', weight: 7 },
+                    { id: 'f5', name: 'Kichik Oltin Bulbul', icon: '🐤', price: 600, rarity: 'legendary', weight: 3 }
+                ]
+            },
+            {
+                id: 'starter',
+                name: "Boshlang'ich Keys",
+                subtitle: 'Yangi boshlovchilar uchun omadli quti',
+                price: 100,
+                accentColor: 'from-slate-500 to-blue-600',
+                badge: 'OMMABOP',
+                icon: '📦',
+                items: [
+                    { id: 's1', name: 'Temir Xanjar', icon: '🗡️', price: 45, rarity: 'common', weight: 40 },
+                    { id: 's2', name: 'Ovchi Kamoni', icon: '🏹', price: 85, rarity: 'common', weight: 28 },
+                    { id: 's3', name: 'Kiber Qalqon', icon: '🛡️', price: 160, rarity: 'rare', weight: 18 },
+                    { id: 's4', name: "Plazma To'pponcha", icon: '🔫', price: 320, rarity: 'epic', weight: 9 },
+                    { id: 's5', name: 'Oltin Qanot', icon: '🪽', price: 750, rarity: 'legendary', weight: 4 },
+                    { id: 's6', name: 'Ajdaho Ruhi', icon: '🐉', price: 1500, rarity: 'mythic', weight: 1 }
+                ]
+            },
+            {
+                id: 'golden_bulbul',
+                name: 'Oltin Bulbul',
+                subtitle: 'Maxsus brend kolleksiyasi',
+                price: 350,
+                accentColor: 'from-amber-400 to-orange-600',
+                badge: 'HIT',
+                icon: '🕊️',
+                items: [
+                    { id: 'g1', name: 'Qahrabo Uzuk', icon: '💍', price: 150, rarity: 'common', weight: 36 },
+                    { id: 'g2', name: 'Safir Marjon', icon: '📿', price: 290, rarity: 'rare', weight: 28 },
+                    { id: 'g3', name: 'Oltin Nay', icon: '🪈', price: 520, rarity: 'epic', weight: 19 },
+                    { id: 'g4', name: 'Quyosh Qushi', icon: '🦅', price: 1100, rarity: 'legendary', weight: 11 },
+                    { id: 'g5', name: 'Bulbul Imperatori', icon: '👑', price: 2800, rarity: 'mythic', weight: 6 }
+                ]
+            },
+            {
+                id: 'cyber_box',
+                name: 'Kiber Quti',
+                subtitle: 'Kelajak texnologiyalari va neon qurollar',
+                price: 750,
+                accentColor: 'from-cyan-400 to-indigo-600',
+                badge: 'NEON',
+                icon: '💠',
+                items: [
+                    { id: 'c1', name: 'Neon Granata', icon: '💣', price: 320, rarity: 'rare', weight: 38 },
+                    { id: 'c2', name: 'Kiber Katana', icon: '⚔️', price: 680, rarity: 'epic', weight: 30 },
+                    { id: 'c3', name: 'Lazer Miltiq', icon: '🛸', price: 1350, rarity: 'epic', weight: 18 },
+                    { id: 'c4', name: 'Kvant Dron', icon: '🤖', price: 2600, rarity: 'legendary', weight: 10 },
+                    { id: 'c5', name: 'Kiber Feniks', icon: '🔥', price: 5500, rarity: 'mythic', weight: 4 }
+                ]
+            },
+            {
+                id: 'legendary_treasure',
+                name: 'Afsonaviy Xazina',
+                subtitle: 'Faqat eng qimmatbaho afsonaviy buyumlar',
+                price: 1500,
+                accentColor: 'from-purple-500 to-pink-600',
+                badge: 'TOP',
+                icon: '🏺',
+                items: [
+                    { id: 'l1', name: 'Qadimiy Xarita', icon: '📜', price: 700, rarity: 'rare', weight: 38 },
+                    { id: 'l2', name: 'Yoqut Kubok', icon: '🏆', price: 1400, rarity: 'epic', weight: 32 },
+                    { id: 'l3', name: 'Olmos Sandiq', icon: '💎', price: 2900, rarity: 'legendary', weight: 20 },
+                    { id: 'l4', name: 'Samoviy Qilich', icon: '⚡', price: 5800, rarity: 'legendary', weight: 7 },
+                    { id: 'l5', name: 'Koinot Qalbi', icon: '🌌', price: 11000, rarity: 'mythic', weight: 3 }
+                ]
+            },
+            {
+                id: 'royal_crown',
+                name: 'Qirollik Toji',
+                subtitle: 'VIP keys — ulkan jekpot imkoniyati!',
+                price: 3000,
+                accentColor: 'from-rose-500 via-amber-500 to-yellow-400',
+                badge: 'VIP',
+                icon: '👑',
+                items: [
+                    { id: 'r1', name: 'Qirol Muhri', icon: '🎖️', price: 1500, rarity: 'epic', weight: 40 },
+                    { id: 'r2', name: 'Oltin Arava', icon: '🏎️', price: 3200, rarity: 'epic', weight: 30 },
+                    { id: 'r3', name: 'Sulton Qasri', icon: '🏰', price: 6500, rarity: 'legendary', weight: 18 },
+                    { id: 'r4', name: 'Quyosh Tizimi', icon: '🪐', price: 13000, rarity: 'legendary', weight: 8 },
+                    { id: 'r5', name: 'Cheksizlik Toji', icon: '👑', price: 25000, rarity: 'mythic', weight: 4 }
+                ]
+            }
+        ];
+
+        // Dinamik o'zgaruvchi keyslar ro'yxati (localStorage bilan sinxronlanadi)
+        let CASES_DATA = JSON.parse(JSON.stringify(DEFAULT_CASES_DATA));
+
+        // Jonli lenta uchun soxta o'yinchilar ro'yxati
+        const FAKE_PLAYERS = [
+            'Sardor_77', 'Azizbek', 'JasurPro', 'Bekzod_UZ', 'Dilshod01', 
+            'Malika_Star', 'Shoxrux', 'Otabek_King', 'Doston_99', 'Zarina_VIP',
+            'Timur_X', 'Bobur_Boss', 'Samandar', 'Farrux_Pro', 'Umidjon'
+        ];
+
+        // ==========================================
+        // 2. O'YIN HOLATI (STATE) VA LOCALSTORAGE
+        // ==========================================
+        const DEFAULT_PROMOS = {
+            'BULBUL2026': { reward: 2000, maxUses: 5, usedCount: 0 },
+            'UZBEKISTAN': { reward: 1500, maxUses: 3, usedCount: 0 },
+            'OMAD': { reward: 1000, maxUses: 10, usedCount: 0 }
+        };
+
+        let state = {
+            balance: 5000,
+            inventory: [],
+            isMuted: false,
+            lastFreeCaseTime: 0,
+            lastDailyBonusTime: 0,
+            usedPromos: [],
+            promoCodes: JSON.parse(JSON.stringify(DEFAULT_PROMOS)),
+            stats: {
+                casesOpened: 0,
+                coinsSpent: 0,
+                coinsEarned: 0
+            },
+            dropLogs: [],
+            liveFeedEnabled: true,
+            adminPin: '1234',
+            customCases: null
+        };
+
+        let activeCase = null;
+        let isSpinning = false;
+        let lastWonItem = null;
+        let cooldownInterval = null;
+        let bonusInterval = null;
+        let isAdminAuthenticated = false;
+
+        // Saqlangan ma'lumotlarni yuklash
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('bulbul_drop_state_v2');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        stats: { ...state.stats, ...(parsed.stats || {}) },
+                        promoCodes: parsed.promoCodes || JSON.parse(JSON.stringify(DEFAULT_PROMOS))
+                    };
+                }
+                if (state.customCases && Array.isArray(state.customCases) && state.customCases.length > 0) {
+                    CASES_DATA = state.customCases;
+                } else {
+                    CASES_DATA = JSON.parse(JSON.stringify(DEFAULT_CASES_DATA));
+                }
+            } catch (e) {
+                console.error("Ma'lumotlarni yuklashda xatolik:", e);
+            }
+            updateUI();
+        }
+
+        // Ma'lumotlarni saqlash
+        function saveState() {
+            try {
+                state.customCases = CASES_DATA;
+                localStorage.setItem('bulbul_drop_state_v2', JSON.stringify(state));
+            } catch (e) {
+                console.error('Saqlashda xatolik:', e);
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            const balEl = document.getElementById('user-balance');
+            if (balEl) balEl.textContent = state.balance.toLocaleString('uz-UZ');
+
+            const badgeEl = document.getElementById('inv-badge');
+            if (badgeEl) badgeEl.textContent = state.inventory.length;
+
+            const muteIcon = document.getElementById('mute-icon');
+            if (muteIcon) muteIcon.textContent = state.isMuted ? '🔇' : '🔊';
+
+            renderInventory();
+            if (isAdminAuthenticated) {
+                refreshAdminPanel();
+            }
+        }
+
+        // ==========================================
+        // 3. WEB AUDIO API (OVOZ EFFEKTLARI)
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound() {
+            if (state.isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.045);
+            } catch (e) {}
+        }
+
+        function playWinSound(rarity) {
+            if (state.isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const notes = (rarity === 'legendary' || rarity === 'mythic')
+                    ? [523.25, 659.25, 783.99, 1046.50]
+                    : [440, 554.37, 659.25];
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const startTime = audioCtx.currentTime + idx * 0.09;
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.14, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function playCoinSound() {
+            if (state.isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.08);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.26);
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            state.isMuted = !state.isMuted;
+            saveState();
+            showToast(state.isMuted ? "Ovoz o'chirildi 🔇" : 'Ovoz yoqildi 🔊', 'info');
+        }
+
+        // ==========================================
+        // 4. TOAST XABARNOMALAR
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
+                info: 'bg-slate-900/95 border-cyan-500/40 text-cyan-200'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // 5. NAVIGATSIYA VA SAHIFALARNI ALMASHTIRISH
+        // ==========================================
+        function switchTab(tabName) {
+            if (isSpinning) {
+                showToast("Ruletka aylanayotganda sahifani o'zgartirib bo'lmaydi!", 'warning');
+                return;
+            }
+
+            const views = ['cases', 'case-open', 'inventory', 'bonus', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Tugmalar stilini yangilash
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-cyan-500/20', 'to-purple-500/20', 'text-cyan-300', 'border', 'border-cyan-500/30');
+                if (btn.id !== 'nav-admin') {
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            const activeBtnId = tabName === 'case-open' ? 'nav-cases' : `nav-${tabName}`;
+            const activeBtn = document.getElementById(activeBtnId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('bg-gradient-to-r', 'from-cyan-500/20', 'to-purple-500/20', 'text-cyan-300', 'border', 'border-cyan-500/30');
+            }
+
+            if (tabName === 'cases') renderCasesGrid();
+            if (tabName === 'inventory') renderInventory();
+            if (tabName === 'bonus') startBonusCooldownUI();
+            if (tabName === 'admin') refreshAdminPanel();
+        }
+
+        // ==========================================
+        // 6. KEYSLAR RO'YXATI VA KEYS OCHISH OYNASI
+        // ==========================================
+        function renderCasesGrid() {
+            const grid = document.getElementById('cases-grid');
+            const countLabel = document.getElementById('total-cases-count');
+            if (!grid) return;
+
+            if (countLabel) countLabel.textContent = `Jami ${CASES_DATA.length} ta keys mavjud`;
+
+            grid.innerHTML = CASES_DATA.map(c => {
+                const priceText = c.price === 0 ? 'BEPUL 🎁' : `${c.price.toLocaleString('uz-UZ')} 🪙`;
+                const topItems = [...c.items].sort((a, b) => b.price - a.price).slice(0, 3);
+
+                return `
+                    <div onclick="openCaseDetail('${c.id}')" class="case-card cursor-pointer bg-[#16192b] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-gradient-to-r ${c.accentColor} text-white text-[10px] font-black uppercase tracking-wider shadow">
+                                ${c.badge || 'KEYS'}
+                            </span>
+                            <span class="text-xs text-slate-400 font-medium">${c.items.length} ta buyum</span>
+                        </div>
+
+                        <div class="my-4 text-center relative">
+                            <div class="w-24 h-24 mx-auto rounded-2xl bg-[#0d0f1a] border border-slate-800/90 flex items-center justify-center text-5xl case-art shadow-inner">
+                                ${c.icon || '📦'}
+                            </div>
+                        </div>
+
+                        <div class="text-center space-y-1 mb-4">
+                            <h4 class="text-lg font-black font-gaming uppercase text-white group-hover:text-cyan-300 transition-colors">${c.name}</h4>
+                            <p class="text-xs text-slate-400 line-clamp-1">${c.subtitle}</p>
+                        </div>
+
+                        <!-- Eng qimmat 3 ta sovrin preview -->
+                        <div class="flex items-center justify-center gap-2 mb-4">
+                            ${topItems.map(it => `
+                                <span title="${it.name} (${it.price} 🪙)" class="w-8 h-8 rounded-lg bg-[#0d0f1a] border border-slate-800 flex items-center justify-center text-base">
+                                    ${it.icon}
+                                </span>
+                            `).join('')}
+                        </div>
+
+                        <button class="w-full py-3 rounded-xl bg-gradient-to-r ${c.accentColor} text-white font-extrabold text-sm shadow-md group-hover:brightness-110 transition-all">
+                            Ochish • ${priceText}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCaseDetail(caseId) {
+            const found = CASES_DATA.find(c => c.id === caseId);
+            if (!found) return;
+            activeCase = found;
+
+            document.getElementById('active-case-title').textContent = found.name;
+            document.getElementById('active-case-subtitle').textContent = found.subtitle;
+            document.getElementById('active-case-price-badge').textContent = found.price === 0 ? 'BEPUL' : `${found.price.toLocaleString('uz-UZ')} 🪙`;
+            document.getElementById('spin-btn-text').textContent = found.price === 0 ? 'Bepul Keysni Ochish' : `Keysni Ochish (${found.price.toLocaleString('uz-UZ')} 🪙)`;
+
+            // Keys ichidagi buyumlarni chizish
+            const totalWeight = found.items.reduce((acc, it) => acc + (Number(it.weight) || 1), 0);
+            const contentsGrid = document.getElementById('case-contents-grid');
+            contentsGrid.innerHTML = found.items.map(item => {
+                const chance = (((Number(item.weight) || 1) / totalWeight) * 100).toFixed(1);
+                return `
+                    <div class="bg-[#16192b] border border-slate-800 rounded-xl p-3 text-center rarity-${item.rarity} flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-[10px] mb-1">
+                            <span class="px-1.5 py-0.5 rounded font-bold badge-${item.rarity}">${RARITY_LABELS[item.rarity]}</span>
+                            <span class="text-slate-400 font-mono">${chance}%</span>
+                        </div>
+                        <div class="text-4xl my-2">${item.icon}</div>
+                        <div>
+                            <div class="text-xs font-bold text-white truncate" title="${item.name}">${item.name}</div>
+                            <div class="text-xs font-gaming font-bold text-amber-400 mt-0.5">${item.price.toLocaleString('uz-UZ')} 🪙</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Boshlang'ich ruletka lentasini tayyorlash
+            buildRouletteTrack(found.items, null);
+            switchTab('case-open');
+            updateFreeCaseCooldownUI();
+        }
+
+        function updateFreeCaseCooldownUI() {
+            if (cooldownInterval) clearInterval(cooldownInterval);
+            const box = document.getElementById('free-case-cooldown-box');
+            const timerText = document.getElementById('cooldown-timer-text');
+            const spinBtn = document.getElementById('spin-btn');
+
+            if (!activeCase || !activeCase.isFree) {
+                box.classList.add('hidden');
+                spinBtn.disabled = false;
+                return;
+            }
+
+            const check = () => {
+                const elapsed = Math.floor((Date.now() - state.lastFreeCaseTime) / 1000);
+                const remaining = (activeCase.cooldownSec || 30) - elapsed;
+                if (remaining > 0) {
+                    box.classList.remove('hidden');
+                    const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+                    const secs = String(remaining % 60).padStart(2, '0');
+                    timerText.textContent = `${mins}:${secs}`;
+                    spinBtn.disabled = true;
+                } else {
+                    box.classList.add('hidden');
+                    spinBtn.disabled = false;
+                    clearInterval(cooldownInterval);
+                }
+            };
+
+            check();
+            cooldownInterval = setInterval(check, 1000);
+        }
+
+        // ==========================================
+        // 7. RULETKA ANIMATSIYASI VA YUTUQ LOGIKASI
+        // ==========================================
+        function pickWeightedItem(items) {
+            const totalWeight = items.reduce((sum, item) => sum + (Number(item.weight) || 1), 0);
+            let random = Math.random() * totalWeight;
+            for (const item of items) {
+                random -= (Number(item.weight) || 1);
+                if (random <= 0) return item;
+            }
+            return items[0];
+        }
+
+        const TOTAL_SLOTS = 55;
+        const WINNER_INDEX = 45;
+        const SLOT_WIDTH = 148; // px (140px karta + 8px margin)
+
+        function buildRouletteTrack(items, winnerItem) {
+            const track = document.getElementById('roulette-track');
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0px)';
+
+            let html = '';
+            for (let i = 0; i < TOTAL_SLOTS; i++) {
+                const item = (i === WINNER_INDEX && winnerItem) ? winnerItem : pickWeightedItem(items);
+                html += `
+                    <div class="w-[140px] h-36 mx-1 shrink-0 rounded-xl bg-[#16192b] border border-slate-800 rarity-${item.rarity} flex flex-col items-center justify-center p-2.5 text-center select-none">
+                        <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase mb-1.5 badge-${item.rarity}">${RARITY_LABELS[item.rarity]}</span>
+                        <div class="text-4xl mb-1.5">${item.icon}</div>
+                        <div class="text-xs font-bold text-white truncate w-full">${item.name}</div>
+                        <div class="text-[11px] font-gaming font-bold text-amber-400">${item.price} 🪙</div>
+                    </div>
+                `;
+            }
+            track.innerHTML = html;
+        }
+
+        function startSpin() {
+            if (isSpinning || !activeCase) return;
+
+            // Bepul keys tekshiruvi
+            if (activeCase.isFree) {
+                const elapsed = Math.floor((Date.now() - state.lastFreeCaseTime) / 1000);
+                if (elapsed < (activeCase.cooldownSec || 30)) {
+                    showToast('Bepul keys hali tayyor emas, biroz kuting!', 'warning');
+                    return;
+                }
+            } else {
+                if (state.balance < activeCase.price) {
+                    showToast('Balansda tanga yetarli emas! Balansni to\'ldiring.', 'error');
+                    openTopUpModal();
+                    return;
+                }
+                state.balance -= activeCase.price;
+                state.stats.coinsSpent += activeCase.price;
+            }
+
+            if (activeCase.isFree) {
+                state.lastFreeCaseTime = Date.now();
+                updateFreeCaseCooldownUI();
+            }
+
+            state.stats.casesOpened += 1;
+            isSpinning = true;
+            document.getElementById('spin-btn').disabled = true;
+
+            const winner = pickWeightedItem(activeCase.items);
+            lastWonItem = { ...winner, uid: Date.now() + Math.random() };
+
+            // Log yozish
+            const nowStr = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            state.dropLogs.unshift({
+                itemName: winner.name,
+                itemIcon: winner.icon,
+                itemPrice: winner.price,
+                rarity: winner.rarity,
+                caseName: activeCase.name,
+                time: nowStr
+            });
+            if (state.dropLogs.length > 50) state.dropLogs.pop();
+
+            saveState();
+            buildRouletteTrack(activeCase.items, winner);
+
+            const isFast = document.getElementById('fast-open-toggle').checked;
+            const track = document.getElementById('roulette-track');
+            const windowWidth = track.parentElement.offsetWidth;
+            const randomOffset = Math.floor(Math.random() * 60) - 30;
+            const targetX = (WINNER_INDEX * SLOT_WIDTH) + (SLOT_WIDTH / 2) - (windowWidth / 2) + randomOffset;
+
+            if (isFast) {
+                track.style.transition = 'transform 0.45s cubic-bezier(0.15, 0.85, 0.25, 1)';
+                requestAnimationFrame(() => {
+                    track.style.transform = `translateX(-${targetX}px)`;
+                });
+                setTimeout(() => finishSpin(winner), 500);
+            } else {
+                const duration = 4200;
+                track.style.transition = `transform ${duration}ms cubic-bezier(0.1, 0.88, 0.18, 1)`;
+                requestAnimationFrame(() => {
+                    track.style.transform = `translateX(-${targetX}px)`;
+                });
+
+                // Har bir slot o'tganda ovoz chiqarish
+                let lastSlot = 0;
+                const startTime = performance.now();
+                function trackSoundLoop(now) {
+                    if (!isSpinning) return;
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const currentSlot = Math.floor((eased * targetX) / SLOT_WIDTH);
+                    if (currentSlot !== lastSlot) {
+                        playTickSound();
+                        lastSlot = currentSlot;
+                    }
+                    if (progress < 1) {
+                        requestAnimationFrame(trackSoundLoop);
+                    }
+                }
+                requestAnimationFrame(trackSoundLoop);
+
+                setTimeout(() => finishSpin(winner), duration + 150);
+            }
+        }
+
+        function finishSpin(winner) {
+            isSpinning = false;
+            if (!activeCase.isFree) {
+                document.getElementById('spin-btn').disabled = false;
+            }
+            playWinSound(winner.rarity);
+            addLiveDrop('Siz', winner);
+            openPrizeModal(winner);
+        }
+
+        // ==========================================
+        // 8. YUTUQ MODALI VA INVENTAR BOSHQARUVI
+        // ==========================================
+        function openPrizeModal(item) {
+            const modal = document.getElementById('prize-modal');
+            const badge = document.getElementById('prize-rarity-badge');
+            badge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 badge-${item.rarity}`;
+            badge.textContent = RARITY_LABELS[item.rarity];
+
+            document.getElementById('prize-visual-box').textContent = item.icon;
+            document.getElementById('prize-item-name').textContent = item.name;
+            document.getElementById('prize-item-price').textContent = item.price.toLocaleString('uz-UZ');
+            document.getElementById('prize-sell-btn-price').textContent = item.price.toLocaleString('uz-UZ');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePrizeModal() {
+            const modal = document.getElementById('prize-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function keepPrizeInInventory() {
+            if (!lastWonItem) return;
+            state.inventory.unshift(lastWonItem);
+            lastWonItem = null;
+            saveState();
+            closePrizeModal();
+            showToast("Buyum inventaringizga qo'shildi! 🎒", 'success');
+        }
+
+        function sellPrizeImmediately() {
+            if (!lastWonItem) return;
+            const amount = lastWonItem.price;
+            state.balance += amount;
+            state.stats.coinsEarned += amount;
+            lastWonItem = null;
+            playCoinSound();
+            saveState();
+            closePrizeModal();
+            showToast(`Buyum sotildi! +${amount.toLocaleString('uz-UZ')} 🪙`, 'success');
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('inventory-grid');
+            const emptyBox = document.getElementById('inventory-empty');
+            const totalValEl = document.getElementById('inventory-total-value');
+            const sellAllBtn = document.getElementById('sell-all-btn');
+            if (!grid) return;
+
+            const totalVal = state.inventory.reduce((sum, it) => sum + it.price, 0);
+            if (totalValEl) totalValEl.textContent = `${totalVal.toLocaleString('uz-UZ')} 🪙`;
+            if (sellAllBtn) sellAllBtn.disabled = state.inventory.length === 0;
+
+            if (state.inventory.length === 0) {
+                grid.innerHTML = '';
+                emptyBox.classList.remove('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            grid.innerHTML = state.inventory.map((item, idx) => `
+                <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-4 rarity-${item.rarity} flex flex-col justify-between text-center">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold badge-${item.rarity}">${RARITY_LABELS[item.rarity]}</span>
+                        <span class="text-xs font-gaming font-bold text-amber-400">${item.price.toLocaleString('uz-UZ')} 🪙</span>
+                    </div>
+                    <div class="text-5xl my-3">${item.icon}</div>
+                    <div class="space-y-3">
+                        <div class="text-sm font-bold text-white truncate" title="${item.name}">${item.name}</div>
+                        <button onclick="sellInventoryItem(${idx})" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 font-bold text-xs transition-colors">
+                            💰 Sotish (${item.price.toLocaleString('uz-UZ')} 🪙)
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function sellInventoryItem(index) {
+            const item = state.inventory[index];
+            if (!item) return;
+            state.inventory.splice(index, 1);
+            state.balance += item.price;
+            state.stats.coinsEarned += item.price;
+            playCoinSound();
+            saveState();
+            showToast(`"${item.name}" sotildi (+${item.price.toLocaleString('uz-UZ')} 🪙)`, 'success');
+        }
+
+        function sellAllInventory() {
+            if (state.inventory.length === 0) return;
+            const total = state.inventory.reduce((sum, it) => sum + it.price, 0);
+            const count = state.inventory.length;
+            state.inventory = [];
+            state.balance += total;
+            state.stats.coinsEarned += total;
+            playCoinSound();
+            saveState();
+            showToast(`${count} ta buyum sotildi! Jami +${total.toLocaleString('uz-UZ')} 🪙`, 'success');
+        }
+
+        // ==========================================
+        // 9. BEPUL BONUS, PROMOKOD VA DEMO BALANS
+        // ==========================================
+        function startBonusCooldownUI() {
+            if (bonusInterval) clearInterval(bonusInterval);
+            const btn = document.getElementById('claim-bonus-btn');
+            const msg = document.getElementById('bonus-timer-msg');
+            const countEl = document.getElementById('bonus-countdown');
+
+            const check = () => {
+                const elapsed = Math.floor((Date.now() - state.lastDailyBonusTime) / 1000);
+                const remaining = 60 - elapsed;
+                if (remaining > 0) {
+                    btn.disabled = true;
+                    msg.classList.remove('hidden');
+                    countEl.textContent = remaining;
+                } else {
+                    btn.disabled = false;
+                    msg.classList.add('hidden');
+                }
+            };
+
+            check();
+            bonusInterval = setInterval(check, 1000);
+        }
+
+        function claimDailyBonus() {
+            const elapsed = Math.floor((Date.now() - state.lastDailyBonusTime) / 1000);
+            if (elapsed < 60) {
+                showToast(`Iltimos, yana ${60 - elapsed} soniya kuting!`, 'warning');
+                return;
+            }
+
+            const rewards = [150, 150, 300, 300, 600, 1000];
+            const won = rewards[Math.floor(Math.random() * rewards.length)];
+            state.lastDailyBonusTime = Date.now();
+            state.balance += won;
+            playCoinSound();
+            saveState();
+            startBonusCooldownUI();
+            showToast(`Tabriklaymiz! Bepul bonus: +${won.toLocaleString('uz-UZ')} 🪙`, 'success');
+        }
+
+        function applyPromoCode() {
+            const input = document.getElementById('promo-input');
+            const code = input.value.trim().toUpperCase();
+            if (!code) {
+                showToast('Promokodni kiriting!', 'warning');
+                return;
+            }
+
+            const promo = state.promoCodes[code];
+            if (!promo) {
+                showToast("Bunday promokod mavjud emas!", 'error');
+                return;
+            }
+
+            if (state.usedPromos.includes(code)) {
+                showToast('Siz bu promokoddan allaqachon foydalangansiz!', 'warning');
+                return;
+            }
+
+            if (promo.usedCount >= promo.maxUses) {
+                showToast('Bu promokodning foydalanish limiti tugagan!', 'error');
+                return;
+            }
+
+            promo.usedCount += 1;
+            state.usedPromos.push(code);
+            state.balance += promo.reward;
+            input.value = '';
+            playCoinSound();
+            saveState();
+            showToast(`Promokod faollashtirildi! +${promo.reward.toLocaleString('uz-UZ')} 🪙`, 'success');
+        }
+
+        function openTopUpModal() {
+            const m = document.getElementById('topup-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeTopUpModal() {
+            const m = document.getElementById('topup-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function addDemoCoins(amount) {
+            state.balance += amount;
+            playCoinSound();
+            saveState();
+            closeTopUpModal();
+            showToast(`Hisobingizga +${amount.toLocaleString('uz-UZ')} 🪙 qo'shildi!`, 'success');
+        }
+
+        // ==========================================
+        // 10. JONLI LENTA (LIVE DROP TICKER)
+        // ==========================================
+        function addLiveDrop(playerName, item) {
+            const container = document.getElementById('live-ticker-container');
+            if (!container) return;
+
+            const badge = document.createElement('div');
+            badge.className = `live-drop-item shrink-0 flex items-center gap-2 bg-[#16192b] border border-slate-800 rounded-lg px-2.5 py-1 rarity-${item.rarity}`;
+            badge.innerHTML = `
+                <span class="text-base">${item.icon}</span>
+                <div class="leading-tight">
+                    <div class="text-[11px] font-bold text-white truncate max-w-[110px]">${item.name}</div>
+                    <div class="text-[9px] text-slate-400">${playerName}</div>
+                </div>
+            `;
+
+            container.insertBefore(badge, container.firstChild);
+            while (container.children.length > 14) {
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        function startLiveTickerSimulation() {
+            // Boshlang'ich 6 ta drop
+            for (let i = 0; i < 6; i++) {
+                const randCase = CASES_DATA[Math.floor(Math.random() * CASES_DATA.length)];
+                const randItem = pickWeightedItem(randCase.items);
+                const randPlayer = FAKE_PLAYERS[Math.floor(Math.random() * FAKE_PLAYERS.length)];
+                addLiveDrop(randPlayer, randItem);
+            }
+
+            setInterval(() => {
+                if (!state.liveFeedEnabled) return;
+                const randCase = CASES_DATA[Math.floor(Math.random() * CASES_DATA.length)];
+                const randItem = pickWeightedItem(randCase.items);
+                const randPlayer = FAKE_PLAYERS[Math.floor(Math.random() * FAKE_PLAYERS.length)];
+                addLiveDrop(randPlayer, randItem);
+            }, 4500);
+        }
+
+        // ==========================================
+        // 11. ADMIN PANEL LOGIKASI (100% ISHLAYDIGAN)
+        // ==========================================
+        function openAdminAccess() {
+            if (isAdminAuthenticated) {
+                switchTab('admin');
+                return;
+            }
+            const modal = document.getElementById('admin-pin-modal');
+            const input = document.getElementById('admin-pin-input');
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeAdminPinModal() {
+            const modal = document.getElementById('admin-pin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPin() {
+            const entered = document.getElementById('admin-pin-input').value.trim();
+            if (entered === state.adminPin) {
+                isAdminAuthenticated = true;
+                closeAdminPinModal();
+                showToast('Admin Panelga muvaffaqiyatli kirdingiz! 🛡️', 'success');
+                switchTab('admin');
+            } else {
+                showToast("Noto'g'ri PIN-kod!", 'error');
+            }
+        }
+
+        function lockAdminPanel() {
+            isAdminAuthenticated = false;
+            showToast('Admin Panel qulflandi 🔒', 'info');
+            switchTab('cases');
+        }
+
+        function switchAdminSubTab(subName) {
+            const tabs = ['stats', 'cases', 'promos', 'logs'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`admin-panel-${t}`);
+                const btn = document.getElementById(`admin-sub-${t}`);
+                if (panel) panel.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-amber-500', 'text-slate-950');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            const activePanel = document.getElementById(`admin-panel-${subName}`);
+            const activeBtn = document.getElementById(`admin-sub-${subName}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('bg-amber-500', 'text-slate-950');
+            }
+            refreshAdminPanel();
+        }
+
+        function refreshAdminPanel() {
+            // 1. Statistika
+            const elOpened = document.getElementById('stat-cases-opened');
+            const elSpent = document.getElementById('stat-coins-spent');
+            const elEarned = document.getElementById('stat-coins-earned');
+            const elBal = document.getElementById('stat-current-balance');
+            const elInv = document.getElementById('stat-inv-count');
+
+            if (elOpened) elOpened.textContent = state.stats.casesOpened.toLocaleString('uz-UZ');
+            if (elSpent) elSpent.textContent = `${state.stats.coinsSpent.toLocaleString('uz-UZ')} 🪙`;
+            if (elEarned) elEarned.textContent = `${state.stats.coinsEarned.toLocaleString('uz-UZ')} 🪙`;
+            if (elBal) elBal.textContent = `${state.balance.toLocaleString('uz-UZ')} 🪙`;
+            if (elInv) elInv.textContent = `${state.inventory.length} ta`;
+
+            const pinInput = document.getElementById('admin-new-pin');
+            if (pinInput) pinInput.placeholder = `Yangi Admin PIN (hozirgi: ${state.adminPin})`;
+
+            const liveToggle = document.getElementById('admin-live-feed-toggle');
+            if (liveToggle) liveToggle.checked = state.liveFeedEnabled;
+
+            renderAdminCasesList();
+            renderAdminPromosList();
+            renderAdminDropLogs();
+        }
+
+        function adminModifyBalance(mode) {
+            const amountInput = document.getElementById('admin-balance-amount');
+            const val = parseInt(amountInput.value, 10);
+            if (isNaN(val) || val < 0) {
+                showToast("To'g'ri musbat son kiriting!", 'warning');
+                return;
+            }
+
+            if (mode === 'add') {
+                state.balance += val;
+                showToast(`Balansga +${val.toLocaleString('uz-UZ')} 🪙 qo'shildi!`, 'success');
+            } else if (mode === 'sub') {
+                state.balance = Math.max(0, state.balance - val);
+                showToast(`Balansdan -${val.toLocaleString('uz-UZ')} 🪙 ayrildi!`, 'info');
+            } else if (mode === 'set') {
+                state.balance = val;
+                showToast(`Balans ${val.toLocaleString('uz-UZ')} 🪙 qilib o'rnatildi!`, 'success');
+            }
+
+            amountInput.value = '';
+            playCoinSound();
+            saveState();
+        }
+
+        function adminChangePin() {
+            const newPin = document.getElementById('admin-new-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast("PIN-kod kamida 4 ta belgidan iborat bo'lsin!", 'warning');
+                return;
+            }
+            state.adminPin = newPin;
+            document.getElementById('admin-new-pin').value = '';
+            saveState();
+            showToast(`Admin PIN-kodi "${newPin}" ga o'zgartirildi!`, 'success');
+        }
+
+        function adminResetUserData() {
+            state.balance = 5000;
+            state.inventory = [];
+            state.usedPromos = [];
+            state.lastFreeCaseTime = 0;
+            state.lastDailyBonusTime = 0;
+            state.stats = { casesOpened: 0, coinsSpent: 0, coinsEarned: 0 };
+            saveState();
+            showToast('Foydalanuvchi ma\'lumotlari boshlang\'ich holatga qaytarildi!', 'info');
+        }
+
+        // Keyslarni Admin Panelda ko'rsatish va tahrirlash
+        function toggleNewCaseForm() {
+            const box = document.getElementById('new-case-form-box');
+            box.classList.toggle('hidden');
+        }
+
+        function adminCreateNewCase() {
+            const name = document.getElementById('new-case-name').value.trim();
+            const subtitle = document.getElementById('new-case-subtitle').value.trim() || 'Maxsus keys';
+            const price = Math.max(0, parseInt(document.getElementById('new-case-price').value, 10) || 0);
+            const icon = document.getElementById('new-case-icon').value.trim() || '💎';
+            const badge = document.getElementById('new-case-badge').value.trim().toUpperCase() || 'YANGI';
+
+            if (!name) {
+                showToast('Keys nomini kiriting!', 'warning');
+                return;
+            }
+
+            const newCase = {
+                id: 'custom_' + Date.now(),
+                name,
+                subtitle,
+                price,
+                isFree: price === 0,
+                cooldownSec: price === 0 ? 30 : 0,
+                accentColor: 'from-cyan-500 to-purple-600',
+                badge,
+                icon,
+                items: [
+                    { id: 'ci1_' + Date.now(), name: 'Kumush Yulduz', icon: '⭐', price: Math.max(20, Math.round(price * 0.4)), rarity: 'common', weight: 45 },
+                    { id: 'ci2_' + Date.now(), name: 'Zumrad Kristall', icon: '💚', price: Math.max(50, Math.round(price * 0.9)), rarity: 'rare', weight: 30 },
+                    { id: 'ci3_' + Date.now(), name: 'Oltin Kubok', icon: '🏆', price: Math.max(120, Math.round(price * 2.2)), rarity: 'epic', weight: 18 },
+                    { id: 'ci4_' + Date.now(), name: 'Qirol Olmosi', icon: '💎', price: Math.max(300, Math.round(price * 5)), rarity: 'legendary', weight: 7 }
+                ]
+            };
+
+            CASES_DATA.push(newCase);
+            document.getElementById('new-case-name').value = '';
+            document.getElementById('new-case-subtitle').value = '';
+            toggleNewCaseForm();
+            saveState();
+            renderCasesGrid();
+            showToast(`"${name}" keysi muvaffaqiyatli yaratildi!`, 'success');
+        }
+
+        function renderAdminCasesList() {
+            const container = document.getElementById('admin-cases-list');
+            if (!container) return;
+
+            container.innerHTML = CASES_DATA.map((c, cIdx) => {
+                const totalW = c.items.reduce((s, it) => s + (Number(it.weight) || 1), 0);
+                return `
+                    <div class="bg-[#16192b] border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">${c.icon}</span>
+                                <div>
+                                    <input type="text" value="${c.name}" onchange="adminUpdateCaseField(${cIdx}, 'name', this.value)" class="bg-[#0d0f1a] border border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold text-white">
+                                    <span class="text-xs text-slate-400 ml-2">ID: ${c.id}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs text-slate-400">Narxi (🪙):</label>
+                                <input type="number" min="0" value="${c.price}" onchange="adminUpdateCaseField(${cIdx}, 'price', this.value)" class="w-24 bg-[#0d0f1a] border border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold text-amber-400">
+                                <button onclick="adminDeleteCase(${cIdx})" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-bold">
+                                    🗑️ O'chirish
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${c.items.map((it, iIdx) => {
+                                const pct = (((Number(it.weight) || 1) / totalW) * 100).toFixed(1);
+                                return `
+                                    <div class="flex items-center justify-between bg-[#0d0f1a] border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="text-lg">${it.icon}</span>
+                                            <div class="truncate">
+                                                <div class="font-bold text-white truncate">${it.name}</div>
+                                                <div class="text-[10px] text-amber-400">${it.price} 🪙 • ${pct}%</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <span class="text-[10px] text-slate-500">Vazn:</span>
+                                            <input type="number" min="1" max="1000" value="${it.weight}" onchange="adminUpdateItemWeight(${cIdx}, ${iIdx}, this.value)" class="w-14 bg-[#16192b] border border-slate-700 rounded px-1.5 py-1 text-center font-bold text-cyan-300">
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function adminUpdateCaseField(caseIdx, field, value) {
+            if (!CASES_DATA[caseIdx]) return;
+            if (field === 'price') {
+                const p = Math.max(0, parseInt(value, 10) || 0);
+                CASES_DATA[caseIdx].price = p;
+                CASES_DATA[caseIdx].isFree = (p === 0);
+            } else {
+                CASES_DATA[caseIdx][field] = value.trim() || CASES_DATA[caseIdx][field];
+            }
+            saveState();
+            renderCasesGrid();
+            showToast("Keys ma'lumotlari yangilandi!", 'success');
+        }
+
+        function adminUpdateItemWeight(caseIdx, itemIdx, newWeight) {
+            const w = Math.max(1, parseInt(newWeight, 10) || 1);
+            CASES_DATA[caseIdx].items[itemIdx].weight = w;
+            saveState();
+            showToast('Buyum tushish ehtimoli yangilandi!', 'success');
+        }
+
+        function adminDeleteCase(caseIdx) {
+            if (CASES_DATA.length <= 1) {
+                showToast('Kamida 1 ta keys qolishi shart!', 'warning');
+                return;
+            }
+            const removed = CASES_DATA.splice(caseIdx, 1);
+            saveState();
+            renderCasesGrid();
+            showToast(`"${removed[0].name}" o'chirildi!`, 'info');
+        }
+
+        function adminResetCasesToDefault() {
+            CASES_DATA = JSON.parse(JSON.stringify(DEFAULT_CASES_DATA));
+            saveState();
+            renderCasesGrid();
+            showToast('Barcha keyslar standart holatga qaytarildi!', 'success');
+        }
+
+        // Promokodlar boshqaruvi
+        function renderAdminPromosList() {
+            const container = document.getElementById('admin-promos-list');
+            if (!container) return;
+
+            const keys = Object.keys(state.promoCodes);
+            if (keys.length === 0) {
+                container.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">Faol promokodlar mavjud emas.</div>';
+                return;
+            }
+
+            container.innerHTML = keys.map(code => {
+                const p = state.promoCodes[code];
+                return `
+                    <div class="flex items-center justify-between bg-[#0d0f1a] border border-slate-800 rounded-xl px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-mono font-bold text-xs">${code}</span>
+                            <div>
+                                <div class="text-sm font-bold text-amber-400">+${p.reward.toLocaleString('uz-UZ')} 🪙</div>
+                                <div class="text-[11px] text-slate-400">Ishlatilgan: ${p.usedCount} / ${p.maxUses} marta</div>
+                            </div>
+                        </div>
+                        <button onclick="adminDeletePromo('${code}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-bold transition-colors">
+                            O'chirish
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function adminAddPromoCode() {
+            const code = document.getElementById('admin-promo-code').value.trim().toUpperCase();
+            const reward = parseInt(document.getElementById('admin-promo-reward').value, 10) || 500;
+            const maxUses = parseInt(document.getElementById('admin-promo-limit').value, 10) || 1;
+
+            if (!code) {
+                showToast('Promokod nomini kiriting!', 'warning');
+                return;
+            }
+
+            state.promoCodes[code] = { reward, maxUses, usedCount: 0 };
+            document.getElementById('admin-promo-code').value = '';
+            saveState();
+            showToast(`"${code}" promokodi yaratildi (+${reward} 🪙)!`, 'success');
+        }
+
+        function adminDeletePromo(code) {
+            delete state.promoCodes[code];
+            saveState();
+            showToast(`"${code}" promokodi o'chirildi!`, 'info');
+        }
+
+        // Drop Logs va Jonli Lenta
+        function renderAdminDropLogs() {
+            const container = document.getElementById('admin-drop-logs-list');
+            if (!container) return;
+
+            if (state.dropLogs.length === 0) {
+                container.innerHTML = '<div class="text-xs text-slate-500 py-8 text-center">Hali birorta ham keys ochilmagan.</div>';
+                return;
+            }
+
+            container.innerHTML = state.dropLogs.map(log => `
+                <div class="flex items-center justify-between bg-[#0d0f1a] border border-slate-800/80 rounded-xl px-4 py-2.5 text-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">${log.itemIcon}</span>
+                        <div>
+                            <div class="font-bold text-white">${log.itemName} <span class="text-amber-400 font-gaming">(${log.itemPrice} 🪙)</span></div>
+                            <div class="text-[11px] text-slate-400">Keys: ${log.caseName}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold badge-${log.rarity}">${RARITY_LABELS[log.rarity]}</span>
+                        <span class="text-slate-500 font-mono">${log.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearDropLogs() {
+            state.dropLogs = [];
+            saveState();
+            showToast('Yutuqlar tarixi tozalandi!', 'info');
+        }
+
+        function toggleLiveFeedSetting() {
+            state.liveFeedEnabled = document.getElementById('admin-live-feed-toggle').checked;
+            saveState();
+            showToast(state.liveFeedEnabled ? 'Avtomatik jonli lenta yoqildi 📡' : "Avtomatik jonli lenta to'xtatildi ⏸️", 'info');
+        }
+
+        function triggerManualFakeDrop() {
+            const randCase = CASES_DATA[Math.floor(Math.random() * CASES_DATA.length)];
+            const randItem = pickWeightedItem(randCase.items);
+            const randPlayer = FAKE_PLAYERS[Math.floor(Math.random() * FAKE_PLAYERS.length)];
+            addLiveDrop(randPlayer, randItem);
+            showToast(`Jonli lentaga "${randItem.name}" chiqarildi!`, 'success');
+        }
+
+        // ==========================================
+        // 12. SAHIFA YUKLANGANDA ISHGA TUSHIRISH
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderCasesGrid();
+            startLiveTickerSimulation();
+            startBonusCooldownUI();
+        });
+    </script>
+</body>
+</html>
