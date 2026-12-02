@@ -569,20 +569,20 @@
                             <input id="new-promo-code" type="text" required placeholder="Kod (masalan: BONUS500)"
                                 class="px-3.5 py-2.5 rounded-xl bg-[#0b0e17] border border-slate-700 text-white uppercase text-sm">
                             <input id="new-promo-reward" type="number" required min="1" placeholder="Mukofot (tanga)"
-                <!-- 4. FOYDALANUVCHILAR RO'YXATI (REAL-VAQT) -->
-                <div id="admin-sec-users" class="hidden space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <h4 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                                <span>👥 Foydalanuvchilar (Real-vaqt)</span>
-                                <span id="admin-online-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 onlayn</span>
-                            </h4>
-                            <p class="text-xs text-slate-400 mt-0.5">Barcha qurilmalardan kirgan foydalanuvchilar jonli tarzda yangilanadi</p>
+                                class="px-3.5 py-2.5 rounded-xl bg-[#0b0e17] border border-slate-700 text-white text-sm">
+                            <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+                                Saqlash
+                            </button>
                         </div>
-                        <input id="admin-user-search" type="text" oninput="renderAdminData()" placeholder="Ism bo'yicha qidirish..."
-                            class="px-3.5 py-2 rounded-xl bg-[#0b0e17] border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-500">
-                    </div>
-                    <div id="admin-users-list" class="space-y-3"></div>
+                    </form>
+
+                    <div id="admin-promos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- 4. FOYDALANUVCHILAR RO'YXATI -->
+                <div id="admin-sec-users" class="hidden space-y-4">
+                    <h4 class="text-sm sm:text-base font-extrabold text-white">👥 Ro'yxatdan o'tgan foydalanuvchilar</h4>
+                    <div id="admin-users-list" class="space-y-2.5"></div>
                 </div>
 
                 <!-- 5. ADMIN PAROL VA XAVFSIZLIK -->
@@ -630,37 +630,24 @@
         </div>
     </footer>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
-            collection, onSnapshot
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         /* =========================================================
-           1. FIREBASE BULUTLI BAZA SOZLAMALARI (REAL-VAQT SINXRON)
+           1. ASOSIY MA'LUMOTLAR VA KONFIGURATSIYA
         ========================================================= */
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bulbul-drop-default';
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : { apiKey: "demo", authDomain: "demo.firebaseapp.com", projectId: "demo" };
+        const STORAGE_KEYS = {
+            USERS: 'bulbul_drop_users_v2',
+            CURRENT_USER: 'bulbul_drop_current_user_v2',
+            ADMIN_PASS: 'bulbul_drop_admin_secret_v2',
+            CASES: 'bulbul_drop_cases_v2',
+            PROMOS: 'bulbul_drop_promos_v2',
+            GLOBAL_STATS: 'bulbul_drop_stats_v2'
+        };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        let firebaseReady = false;
-        let currentAuthUser = null;
-
-        // Umumiy kolleksiyalar manzillari (Rule 1 ga qat'iy amal qilingan)
-        const usersColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'bulbul_users');
-        const userDocRef = (unameKey) => doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_users', unameKey);
-        const configDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_config', 'main');
-        const dropsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'bulbul_drops');
-        const dropDocRef = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_drops', id);
-
-        const SESSION_KEY = 'bulbul_drop_session_user_v3';
+        // Birinchi marta ishga tushganda standart admin parol (0219) o'rnatiladi,
+        // lekin o'zgartirilgandan keyin FAQAT o'zgartirilgan parol ishlaydi!
+        if (!localStorage.getItem(STORAGE_KEYS.ADMIN_PASS)) {
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, '0219');
+        }
 
         const RARITY_INFO = {
             common: { label: 'Oddiy', color: '#94a3b8', border: 'rarity-common' },
@@ -670,7 +657,7 @@
             ancient: { label: 'Qadimiy', color: '#f87171', border: 'rarity-ancient' }
         };
 
-        // Inline SVG rasmlar generatori
+        // Inline SVG rasmlar generatori (tashqi rasm URL larisiz)
         function getItemSVG(type, primaryColor) {
             const icons = {
                 pistol: `<svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-lg">
@@ -805,142 +792,39 @@
         ];
 
         /* =========================================================
-           2. HOLAT (STATE) VA REAL-VAQT SINXRONIZATSIYA
+           2. HOLAT (STATE) VA MA'LUMOTLARNI YUKLASH
         ========================================================= */
-        let usersDB = {}; // { lowercaseKey: userObject }
-        let currentUserKey = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY) || null;
-        let adminSecretPass = '0219';
-        let casesDB = JSON.parse(JSON.stringify(DEFAULT_CASES));
-        let promosDB = JSON.parse(JSON.stringify(DEFAULT_PROMOS));
-        let globalStats = { opened: 0, spent: 0, won: 0 };
+        let usersDB = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+        let currentUsername = localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || null;
+        let casesDB = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASES) || 'null') || DEFAULT_CASES;
+        let promosDB = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROMOS) || 'null') || DEFAULT_PROMOS;
+        let globalStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.GLOBAL_STATS) || 'null') || {
+            opened: 0,
+            spent: 0,
+            won: 0
+        };
 
         let activeCaseId = casesDB[0].id;
         let isSpinning = false;
         let soundEnabled = true;
         let pendingWonItem = null;
         let bonusInterval = null;
-        let heartbeatInterval = null;
 
-        function normalizeKey(username) {
-            return username.trim().toLowerCase().replace(/[^a-z0-9_\u0400-\u04FF-]/gi, '_');
+        function saveAllState() {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersDB));
+            if (currentUsername) {
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, currentUsername);
+            } else {
+                localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+            }
+            localStorage.setItem(STORAGE_KEYS.CASES, JSON.stringify(casesDB));
+            localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(promosDB));
+            localStorage.setItem(STORAGE_KEYS.GLOBAL_STATS, JSON.stringify(globalStats));
         }
 
         function getCurrentUser() {
-            if (!currentUserKey || !usersDB[currentUserKey]) return null;
-            return usersDB[currentUserKey];
-        }
-
-        async function saveUserToCloud(userObj) {
-            if (!firebaseReady || !currentAuthUser || !userObj) return;
-            const key = userObj.key || normalizeKey(userObj.username);
-            usersDB[key] = userObj;
-            try {
-                await setDoc(userDocRef(key), userObj, { merge: true });
-            } catch (err) {
-                console.error('Foydalanuvchini saqlashda xato:', err);
-            }
-        }
-
-        async function saveConfigToCloud() {
-            if (!firebaseReady || !currentAuthUser) return;
-            try {
-                await setDoc(configDocRef(), {
-                    adminPass: adminSecretPass,
-                    cases: casesDB,
-                    promos: promosDB,
-                    stats: globalStats
-                }, { merge: true });
-            } catch (err) {
-                console.error('Sozlamalarni saqlashda xato:', err);
-            }
-        }
-
-        async function initCloudSync() {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentAuthUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentAuthUser = cred.user;
-                }
-                firebaseReady = true;
-
-                // Konfiguratsiya hujjatini tekshirish va real-vaqt tinglash
-                const cfgSnap = await getDoc(configDocRef());
-                if (!cfgSnap.exists()) {
-                    await setDoc(configDocRef(), {
-                        adminPass: adminSecretPass,
-                        cases: casesDB,
-                        promos: promosDB,
-                        stats: globalStats
-                    });
-                }
-
-                onSnapshot(configDocRef(), (snap) => {
-                    if (!snap.exists()) return;
-                    const data = snap.data();
-                    if (data.adminPass) adminSecretPass = data.adminPass;
-                    if (Array.isArray(data.cases) && data.cases.length > 0) casesDB = data.cases;
-                    if (Array.isArray(data.promos)) promosDB = data.promos;
-                    if (data.stats) globalStats = data.stats;
-
-                    if (!casesDB.some(c => c.id === activeCaseId)) {
-                        activeCaseId = casesDB[0].id;
-                    }
-                    refreshUI();
-                    if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
-                        renderAdminData();
-                    }
-                }, (err) => console.error('Config listener xatosi:', err));
-
-                // Barcha foydalanuvchilarni real-vaqtda tinglash (Admin Panel uchun)
-                onSnapshot(usersColRef(), (snapshot) => {
-                    const updatedUsers = {};
-                    snapshot.forEach((docSnap) => {
-                        updatedUsers[docSnap.id] = docSnap.data();
-                    });
-                    usersDB = updatedUsers;
-
-                    // Agar joriy foydalanuvchi admin tomonidan bloklangan yoki o'chirilgan bo'lsa
-                    if (currentUserKey && usersDB[currentUserKey]?.banned) {
-                        showToast('Sizning hisobingiz administrator tomonidan bloklangan!', 'error');
-                        logoutUser();
-                        return;
-                    }
-                    if (currentUserKey && !usersDB[currentUserKey]) {
-                        currentUserKey = null;
-                        sessionStorage.removeItem(SESSION_KEY);
-                        localStorage.removeItem(SESSION_KEY);
-                    }
-
-                    refreshUI();
-                    if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
-                        renderAdminData();
-                    }
-                }, (err) => console.error('Users listener xatosi:', err));
-
-                // Jonli yutuqlar lentasini real-vaqtda tinglash
-                onSnapshot(dropsColRef(), (snapshot) => {
-                    const drops = [];
-                    snapshot.forEach((d) => drops.push(d.data()));
-                    drops.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                    renderLiveTickerFromCloud(drops.slice(0, 14));
-                }, (err) => console.error('Drops listener xatosi:', err));
-
-                // Onlayn holatni (heartbeat) har 20 soniyada yangilab turish
-                if (heartbeatInterval) clearInterval(heartbeatInterval);
-                heartbeatInterval = setInterval(() => {
-                    const u = getCurrentUser();
-                    if (u && firebaseReady && currentAuthUser) {
-                        updateDoc(userDocRef(currentUserKey), { lastActive: Date.now() }).catch(() => {});
-                    }
-                }, 20000);
-
-            } catch (error) {
-                console.error('Bulutli bazaga ulanish xatosi:', error);
-                showToast('Bulutli bazaga ulanishda muammo yuz berdi.', 'error');
-            }
+            if (!currentUsername || !usersDB[currentUsername]) return null;
+            return usersDB[currentUsername];
         }
 
         /* =========================================================
@@ -982,7 +866,7 @@
         }
 
         /* =========================================================
-           4. KIRISH VA RO'YXATDAN O'TISH (BULUTLI AUTH TIZIMI)
+           4. KIRISH VA RO'YXATDAN O'TISH (AUTH TIZIMI)
         ========================================================= */
         function switchAuthTab(tab) {
             const loginForm = document.getElementById('login-form');
@@ -1007,21 +891,21 @@
         }
 
         function renderSavedAccounts() {
-            const userList = Object.values(usersDB).filter(u => !u.banned);
+            const names = Object.keys(usersDB);
             const box = document.getElementById('saved-accounts-box');
             const list = document.getElementById('saved-accounts-list');
 
-            if (userList.length === 0) {
+            if (names.length === 0) {
                 box.classList.add('hidden');
                 return;
             }
 
             box.classList.remove('hidden');
-            list.innerHTML = userList.slice(0, 8).map(u => `
-                <button type="button" onclick="fillLoginUsername('${u.username.replace(/'/g, "\\'")}')"
+            list.innerHTML = names.map(name => `
+                <button type="button" onclick="fillLoginUsername('${name.replace(/'/g, "\\'")}')"
                     class="px-3 py-1.5 rounded-xl bg-[#0b0e17] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
-                    <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px]">${u.username[0].toUpperCase()}</span>
-                    ${u.username}
+                    <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px]">${name[0].toUpperCase()}</span>
+                    ${name}
                 </button>
             `).join('');
         }
@@ -1032,13 +916,8 @@
             document.getElementById('login-password').focus();
         }
 
-        async function handleRegister(e) {
+        function handleRegister(e) {
             e.preventDefault();
-            if (!firebaseReady || !currentAuthUser) {
-                showToast('Serverga ulanilmoqda, biroz kuting...', 'info');
-                return;
-            }
-
             const rawName = document.getElementById('reg-username').value.trim();
             const pass = document.getElementById('reg-password').value;
             const confirmPass = document.getElementById('reg-password-confirm').value;
@@ -1050,9 +929,9 @@
                 return;
             }
 
-            const key = normalizeKey(rawName);
-            const snap = await getDoc(userDocRef(key));
-            if (snap.exists()) {
+            // Ism bandligini tekshirish (katta-kichik harfni hisobga olmasdan)
+            const exists = Object.keys(usersDB).some(u => u.toLowerCase() === rawName.toLowerCase());
+            if (exists) {
                 errBox.textContent = 'Bu ism allaqachon band! Boshqa ism tanlang yoki "Kirish" bo\'limidan kiring.';
                 errBox.classList.remove('hidden');
                 return;
@@ -1064,88 +943,53 @@
                 return;
             }
 
-            const now = Date.now();
-            const newUserObj = {
-                key: key,
+            usersDB[rawName] = {
                 username: rawName,
                 password: pass,
                 balance: 1000,
                 inventory: [],
                 usedPromos: [],
-                casesOpened: 0,
                 lastBonusTime: 0,
-                lastDailyCaseTime: 0,
-                createdAt: now,
-                lastLogin: now,
-                lastActive: now,
-                banned: false
+                lastDailyCaseTime: 0
             };
 
-            await saveUserToCloud(newUserObj);
-            currentUserKey = key;
-            sessionStorage.setItem(SESSION_KEY, key);
-            localStorage.setItem(SESSION_KEY, key);
-
+            currentUsername = rawName;
+            saveAllState();
             document.getElementById('auth-overlay').classList.add('hidden');
             refreshUI();
             showToast(`Xush kelibsiz, ${rawName}! +1,000 🪙 bonus berildi.`, 'success');
         }
 
-        async function handleLogin(e) {
+        function handleLogin(e) {
             e.preventDefault();
-            if (!firebaseReady || !currentAuthUser) {
-                showToast('Serverga ulanilmoqda, biroz kuting...', 'info');
-                return;
-            }
-
             const inputName = document.getElementById('login-username').value.trim();
             const inputPass = document.getElementById('login-password').value;
             const errBox = document.getElementById('login-error');
 
-            const key = normalizeKey(inputName);
-            const snap = await getDoc(userDocRef(key));
-
-            if (!snap.exists()) {
+            const matchedKey = Object.keys(usersDB).find(u => u.toLowerCase() === inputName.toLowerCase());
+            if (!matchedKey) {
                 errBox.textContent = 'Bunday ismli foydalanuvchi topilmadi. Avval ro\'yxatdan o\'ting!';
                 errBox.classList.remove('hidden');
                 return;
             }
 
-            const userData = snap.data();
-            if (userData.banned) {
-                errBox.textContent = 'Ushbu hisob administrator tomonidan bloklangan!';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            if (userData.password !== inputPass) {
+            if (usersDB[matchedKey].password !== inputPass) {
                 errBox.textContent = 'Parol noto\'g\'ri! Qaytadan urinib ko\'ring.';
                 errBox.classList.remove('hidden');
                 return;
             }
 
-            const now = Date.now();
-            userData.lastLogin = now;
-            userData.lastActive = now;
-            await saveUserToCloud(userData);
-
-            currentUserKey = key;
-            sessionStorage.setItem(SESSION_KEY, key);
-            localStorage.setItem(SESSION_KEY, key);
-
+            currentUsername = matchedKey;
+            saveAllState();
             document.getElementById('auth-overlay').classList.add('hidden');
             refreshUI();
-            showToast(`Xush kelibsiz, ${userData.username}!`, 'success');
+            showToast(`Xush kelibsiz, ${matchedKey}!`, 'success');
         }
 
         function logoutUser() {
             toggleProfileDropdown(false);
-            if (currentUserKey && usersDB[currentUserKey] && firebaseReady && currentAuthUser) {
-                updateDoc(userDocRef(currentUserKey), { lastActive: 0 }).catch(() => {});
-            }
-            currentUserKey = null;
-            sessionStorage.removeItem(SESSION_KEY);
-            localStorage.removeItem(SESSION_KEY);
+            currentUsername = null;
+            saveAllState();
             document.getElementById('login-password').value = '';
             renderSavedAccounts();
             document.getElementById('auth-overlay').classList.remove('hidden');
@@ -1192,12 +1036,12 @@
             }
 
             document.getElementById('auth-overlay').classList.add('hidden');
-            document.getElementById('user-balance').textContent = (user.balance || 0).toLocaleString('uz-UZ');
+            document.getElementById('user-balance').textContent = user.balance.toLocaleString('uz-UZ');
             document.getElementById('header-username').textContent = user.username;
             document.getElementById('dropdown-username').textContent = user.username;
             document.getElementById('header-avatar').textContent = user.username[0].toUpperCase();
 
-            const invCount = (user.inventory || []).length;
+            const invCount = user.inventory.length;
             document.getElementById('nav-inv-badge').textContent = invCount;
             document.getElementById('dropdown-inv-count').textContent = invCount;
 
@@ -1252,6 +1096,7 @@
                 ? 'Bepul'
                 : `${found.price.toLocaleString('uz-UZ')} 🪙`;
 
+            // Keys ichidagi buyumlarni chiqarish
             const totalWeight = found.items.reduce((sum, item) => sum + Number(item.weight), 0);
             const contentsGrid = document.getElementById('case-contents-grid');
 
@@ -1270,6 +1115,7 @@
                 `;
             }).join('');
 
+            // Ruletka lentasini boshlang'ich holatda to'ldirish
             populateRoulettePreview(found);
             renderCasesGrid();
         }
@@ -1304,7 +1150,7 @@
             return items[items.length - 1];
         }
 
-        async function startSpin() {
+        function startSpin() {
             if (isSpinning) return;
             const user = getCurrentUser();
             if (!user) return;
@@ -1312,6 +1158,7 @@
             const caseObj = casesDB.find(c => c.id === activeCaseId);
             if (!caseObj) return;
 
+            // Bepul keys uchun 60 soniya tekshiruvi
             if (caseObj.price === 0) {
                 const elapsed = Math.floor((Date.now() - (user.lastDailyCaseTime || 0)) / 1000);
                 if (elapsed < 60) {
@@ -1323,23 +1170,21 @@
                 return;
             }
 
+            // Balansdan yechish
             if (caseObj.price === 0) {
                 user.lastDailyCaseTime = Date.now();
             } else {
                 user.balance -= caseObj.price;
             }
-            user.casesOpened = (user.casesOpened || 0) + 1;
-            user.lastActive = Date.now();
 
             const wonItem = pickWeightedItem(caseObj.items);
             pendingWonItem = { ...wonItem, uid: Date.now() + Math.random() };
 
+            // Statistikani yangilash
             globalStats.opened += 1;
             globalStats.spent += caseObj.price;
             globalStats.won += wonItem.price;
-
-            await saveUserToCloud(user);
-            await saveConfigToCloud();
+            saveAllState();
             refreshUI();
 
             const fastOpen = document.getElementById('fast-open-checkbox').checked;
@@ -1348,6 +1193,7 @@
                 return;
             }
 
+            // Ruletka animatsiyasi
             isSpinning = true;
             document.getElementById('spin-btn').disabled = true;
 
@@ -1378,14 +1224,16 @@
                 `;
             }).join('');
 
+            // Karta kengligini dinamik hisoblash (mobil va desktop uchun aniq to'xtash)
             requestAnimationFrame(() => {
                 const firstCard = track.querySelector('.roulette-card');
                 const cardWidth = firstCard ? firstCard.offsetWidth : 128;
-                const gap = 12;
+                const gap = 12; // gap-3 = 12px
                 const containerWidth = track.parentElement.offsetWidth;
                 const randomOffset = (Math.random() - 0.5) * (cardWidth * 0.5);
                 const targetX = (winIndex * (cardWidth + gap)) - (containerWidth / 2) + (cardWidth / 2) + 16 + randomOffset;
 
+                // Tik-tik ovoz effekti
                 let tickCount = 0;
                 const tickTimer = setInterval(() => {
                     tickCount++;
@@ -1405,12 +1253,9 @@
             });
         }
 
-        async function finishSpin(wonItem) {
+        function finishSpin(wonItem) {
             playWinSound(wonItem.rarity);
-            const user = getCurrentUser();
-            if (user) {
-                await publishLiveDropToCloud(user.username, wonItem);
-            }
+            addLiveTickerItem(getCurrentUser().username, wonItem);
 
             const r = RARITY_INFO[wonItem.rarity] || RARITY_INFO.common;
             document.getElementById('win-rarity-badge').textContent = r.label;
@@ -1422,27 +1267,24 @@
             document.getElementById('win-modal').classList.remove('hidden');
         }
 
-        async function keepWonItem() {
+        function keepWonItem() {
             if (!pendingWonItem) return;
             const user = getCurrentUser();
-            if (!user) return;
-            if (!Array.isArray(user.inventory)) user.inventory = [];
             user.inventory.unshift(pendingWonItem);
             pendingWonItem = null;
-            await saveUserToCloud(user);
+            saveAllState();
             document.getElementById('win-modal').classList.add('hidden');
             refreshUI();
             showToast('Buyum inventaringizga qo\'shildi!', 'success');
         }
 
-        async function sellWonItem() {
+        function sellWonItem() {
             if (!pendingWonItem) return;
             const user = getCurrentUser();
-            if (!user) return;
             const price = pendingWonItem.price;
             user.balance += price;
             pendingWonItem = null;
-            await saveUserToCloud(user);
+            saveAllState();
             document.getElementById('win-modal').classList.add('hidden');
             refreshUI();
             showToast(`Buyum sotildi! +${price.toLocaleString('uz-UZ')} 🪙`, 'success');
@@ -1455,10 +1297,9 @@
             const user = getCurrentUser();
             if (!user) return;
 
-            const inv = user.inventory || [];
             const grid = document.getElementById('inventory-grid');
-            const totalCount = inv.length;
-            const totalValue = inv.reduce((sum, item) => sum + item.price, 0);
+            const totalCount = user.inventory.length;
+            const totalValue = user.inventory.reduce((sum, item) => sum + item.price, 0);
 
             document.getElementById('inv-total-count').textContent = totalCount;
             document.getElementById('inv-total-value').textContent = `${totalValue.toLocaleString('uz-UZ')} 🪙`;
@@ -1475,7 +1316,7 @@
                 return;
             }
 
-            grid.innerHTML = inv.map((item, idx) => {
+            grid.innerHTML = user.inventory.map((item, idx) => {
                 const r = RARITY_INFO[item.rarity] || RARITY_INFO.common;
                 return `
                     <div class="rounded-2xl p-3.5 border ${r.border} flex flex-col justify-between text-center">
@@ -1497,23 +1338,23 @@
             }).join('');
         }
 
-        async function sellInventoryItem(index) {
+        function sellInventoryItem(index) {
             const user = getCurrentUser();
-            if (!user || !user.inventory || !user.inventory[index]) return;
+            if (!user || !user.inventory[index]) return;
             const [sold] = user.inventory.splice(index, 1);
             user.balance += sold.price;
-            await saveUserToCloud(user);
+            saveAllState();
             refreshUI();
             showToast(`${sold.name} sotildi (+${sold.price} 🪙)`, 'success');
         }
 
-        async function sellAllItems() {
+        function sellAllItems() {
             const user = getCurrentUser();
-            if (!user || !user.inventory || user.inventory.length === 0) return;
+            if (!user || user.inventory.length === 0) return;
             const total = user.inventory.reduce((sum, item) => sum + item.price, 0);
             user.balance += total;
             user.inventory = [];
-            await saveUserToCloud(user);
+            saveAllState();
             refreshUI();
             showToast(`Barcha buyumlar sotildi! +${total.toLocaleString('uz-UZ')} 🪙`, 'success');
         }
@@ -1544,7 +1385,7 @@
             }, 1000);
         }
 
-        async function claimFreeBonus() {
+        function claimFreeBonus() {
             const user = getCurrentUser();
             if (!user) return;
             const elapsed = Math.floor((Date.now() - (user.lastBonusTime || 0)) / 1000);
@@ -1554,13 +1395,13 @@
             }
             user.lastBonusTime = Date.now();
             user.balance += 150;
-            await saveUserToCloud(user);
+            saveAllState();
             refreshUI();
             playWinSound('rare');
             showToast('+150 🪙 bepul bonus qo\'shildi!', 'success');
         }
 
-        async function redeemPromoCode(e) {
+        function redeemPromoCode(e) {
             e.preventDefault();
             const user = getCurrentUser();
             if (!user) return;
@@ -1569,7 +1410,6 @@
             const code = input.value.trim().toUpperCase();
             if (!code) return;
 
-            if (!Array.isArray(user.usedPromos)) user.usedPromos = [];
             if (user.usedPromos.includes(code)) {
                 showToast('Siz bu promokoddan allaqachon foydalangansiz!', 'error');
                 return;
@@ -1584,7 +1424,7 @@
             user.usedPromos.push(code);
             user.balance += Number(found.reward);
             input.value = '';
-            await saveUserToCloud(user);
+            saveAllState();
             refreshUI();
             playWinSound('legendary');
             showToast(`Promokod faollashdi! +${found.reward.toLocaleString('uz-UZ')} 🪙`, 'success');
@@ -1607,10 +1447,12 @@
         function verifyAdminPassword(e) {
             e.preventDefault();
             const entered = document.getElementById('admin-pass-input').value;
+            const savedSecret = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
             const errEl = document.getElementById('admin-pass-error');
             const box = document.getElementById('admin-auth-box');
 
-            if (entered === adminSecretPass) {
+            // Qat'iy tekshiruv: faqat saqlangan parol mos kelsagina kirishga ruxsat beriladi
+            if (entered === savedSecret) {
                 closeAdminAuthModal();
                 openAdminPanel();
             } else {
@@ -1624,7 +1466,7 @@
 
         function openAdminPanel() {
             renderAdminData();
-            switchAdminTab('users');
+            switchAdminTab('stats');
             document.getElementById('admin-panel-modal').classList.remove('hidden');
         }
 
@@ -1639,32 +1481,14 @@
             });
             document.getElementById(`admin-sec-${tab}`).classList.remove('hidden');
             document.getElementById(`atab-${tab}`).className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shrink-0';
-            renderAdminData();
-        }
-
-        function formatRelativeTime(ts) {
-            if (!ts) return 'Noma\'lum';
-            const diffSec = Math.floor((Date.now() - ts) / 1000);
-            if (diffSec < 60) return 'Hozirgina';
-            const diffMin = Math.floor(diffSec / 60);
-            if (diffMin < 60) return `${diffMin} daqiqa oldin`;
-            const diffHour = Math.floor(diffMin / 60);
-            if (diffHour < 24) return `${diffHour} soat oldin`;
-            const d = new Date(ts);
-            return d.toLocaleDateString('uz-UZ') + ' ' + d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
         }
 
         function renderAdminData() {
             const user = getCurrentUser();
-            const allUsers = Object.values(usersDB);
-            const onlineCount = allUsers.filter(u => !u.banned && (Date.now() - (u.lastActive || 0)) < 45000).length;
-
             document.getElementById('stat-opened').textContent = globalStats.opened;
             document.getElementById('stat-spent').textContent = `${globalStats.spent.toLocaleString('uz-UZ')} 🪙`;
             document.getElementById('stat-won').textContent = `${globalStats.won.toLocaleString('uz-UZ')} 🪙`;
-            document.getElementById('stat-users').textContent = `${allUsers.length} (${onlineCount} onlayn)`;
-            document.getElementById('admin-online-badge').textContent = `${onlineCount} onlayn / ${allUsers.length} jami`;
-
+            document.getElementById('stat-users').textContent = Object.keys(usersDB).length;
             if (user) {
                 document.getElementById('admin-target-user').textContent = `${user.username} (${user.balance} 🪙)`;
             }
@@ -1714,145 +1538,67 @@
                 </div>
             `).join('');
 
-            // Foydalanuvchilar ro'yxati (Real-vaqt barcha qurilmalardan)
-            const searchQ = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
-            const filteredUsers = allUsers
-                .filter(u => !searchQ || u.username.toLowerCase().includes(searchQ))
-                .sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
-
+            // Foydalanuvchilar ro'yxati
             const usersList = document.getElementById('admin-users-list');
-            if (filteredUsers.length === 0) {
-                usersList.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Foydalanuvchilar topilmadi.</p>`;
-                return;
-            }
-
-            usersList.innerHTML = filteredUsers.map(u => {
-                const uKey = u.key || normalizeKey(u.username);
-                const isOnline = !u.banned && (Date.now() - (u.lastActive || 0)) < 45000;
-                const safeKey = uKey.replace(/'/g, "\\'");
-                return `
-                    <div class="bg-[#161d30] border ${u.banned ? 'border-red-500/40 opacity-75' : 'border-slate-800'} p-4 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
-                                <span class="font-extrabold text-white text-sm sm:text-base">${u.username}</span>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
-                                    ${isOnline ? 'Onlayn' : 'Oflayn'}
-                                </span>
-                                ${u.banned ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-500/20 text-red-400">Bloklangan</span>' : ''}
-                            </div>
-                            <p class="text-xs text-slate-400">
-                                Balans: <span class="text-amber-400 font-bold">${(u.balance || 0).toLocaleString('uz-UZ')} 🪙</span> • 
-                                Ochilgan keyslar: <span class="text-white font-semibold">${u.casesOpened || 0} ta</span> • 
-                                Inventar: <span class="text-white font-semibold">${(u.inventory || []).length} ta</span> • 
-                                Oxirgi kirish: <span class="text-slate-300">${formatRelativeTime(u.lastLogin || u.lastActive)}</span>
-                            </p>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="adminModifyAnyUserBalance('${safeKey}', 1000)"
-                                class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30">
-                                +1,000 🪙
-                            </button>
-                            <button onclick="adminModifyAnyUserBalance('${safeKey}', -1000)"
-                                class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/30">
-                                -1,000 🪙
-                            </button>
-                            <button onclick="adminPromptSetUserBalance('${safeKey}')"
-                                class="px-2.5 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold hover:bg-indigo-500/30">
-                                Balans qo'yish
-                            </button>
-                            <button onclick="adminToggleBanUser('${safeKey}')"
-                                class="px-2.5 py-1.5 rounded-xl ${u.banned ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-orange-500/20 text-orange-300 border-orange-500/40'} border text-xs font-bold">
-                                ${u.banned ? 'Blokdan ochish' : 'Bloklash'}
-                            </button>
-                            <button onclick="adminDeleteUser('${safeKey}')"
-                                class="px-2.5 py-1.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 text-xs font-bold hover:bg-red-500/30">
-                                O'chirish
-                            </button>
-                        </div>
+            usersList.innerHTML = Object.values(usersDB).map(u => `
+                <div class="bg-[#161d30] border border-slate-800 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-extrabold text-white text-sm">${u.username} ${u.username === currentUsername ? '<span class="text-xs text-emerald-400">(Siz)</span>' : ''}</p>
+                        <p class="text-xs text-slate-400">Balans: <span class="text-amber-400 font-bold">${u.balance.toLocaleString('uz-UZ')} 🪙</span> • Inventar: ${u.inventory.length} ta</p>
                     </div>
-                `;
-            }).join('');
+                    <button onclick="adminGiveUserBonus('${u.username.replace(/'/g, "\\'")}', 5000)"
+                        class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                        +5,000 🪙 berish
+                    </button>
+                </div>
+            `).join('');
         }
 
-        async function adminAdjustBalance(amount) {
+        function adminAdjustBalance(amount) {
             const user = getCurrentUser();
             if (!user) return;
-            user.balance = Math.max(0, (user.balance || 0) + amount);
-            await saveUserToCloud(user);
+            user.balance = Math.max(0, user.balance + amount);
+            saveAllState();
             refreshUI();
             renderAdminData();
             showToast(`Balans yangilandi: ${user.balance.toLocaleString('uz-UZ')} 🪙`, 'success');
         }
 
-        async function adminSetExactBalance() {
+        function adminSetExactBalance() {
             const user = getCurrentUser();
             const val = Number(document.getElementById('admin-custom-balance').value);
             if (!user || isNaN(val) || val < 0) return;
             user.balance = Math.floor(val);
-            await saveUserToCloud(user);
+            saveAllState();
             refreshUI();
             renderAdminData();
             showToast(`Yangi balans o'rnatildi: ${user.balance.toLocaleString('uz-UZ')} 🪙`, 'success');
         }
 
-        async function adminModifyAnyUserBalance(uKey, delta) {
-            const target = usersDB[uKey];
-            if (!target) return;
-            target.balance = Math.max(0, (target.balance || 0) + delta);
-            await saveUserToCloud(target);
-            showToast(`${target.username} balansi yangilandi: ${target.balance.toLocaleString('uz-UZ')} 🪙`, 'success');
+        function adminGiveUserBonus(username, amount) {
+            if (!usersDB[username]) return;
+            usersDB[username].balance += amount;
+            saveAllState();
+            refreshUI();
+            renderAdminData();
+            showToast(`${username} hisobiga +${amount} 🪙 qo'shildi!`, 'success');
         }
 
-        async function adminPromptSetUserBalance(uKey) {
-            const target = usersDB[uKey];
-            if (!target) return;
-            const inputEl = document.getElementById('admin-custom-balance');
-            const val = Number(inputEl.value);
-            if (inputEl.value === '' || isNaN(val) || val < 0) {
-                showToast('Avval "Statistika & Balans" bo\'limidagi katakka kerakli miqdorni yozing yoki +1,000/-1,000 tugmasidan foydalaning.', 'info');
-                return;
-            }
-            target.balance = Math.floor(val);
-            await saveUserToCloud(target);
-            showToast(`${target.username} uchun aniq balans o'rnatildi: ${target.balance.toLocaleString('uz-UZ')} 🪙`, 'success');
-        }
-
-        async function adminToggleBanUser(uKey) {
-            const target = usersDB[uKey];
-            if (!target) return;
-            target.banned = !target.banned;
-            await saveUserToCloud(target);
-            showToast(`${target.username} ${target.banned ? 'bloklandi' : 'blokdan ochildi'}.`, 'info');
-        }
-
-        async function adminDeleteUser(uKey) {
-            const target = usersDB[uKey];
-            if (!target || !firebaseReady || !currentAuthUser) return;
-            try {
-                await deleteDoc(userDocRef(uKey));
-                showToast(`${target.username} hisobi o'chirildi.`, 'info');
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        async function adminUpdateCasePrice(cIdx, newPrice) {
+        function adminUpdateCasePrice(cIdx, newPrice) {
             casesDB[cIdx].price = Math.max(0, Number(newPrice) || 0);
-            await saveConfigToCloud();
+            saveAllState();
             refreshUI();
             showToast('Keys narxi yangilandi!', 'success');
         }
 
-        async function adminUpdateItemWeight(cIdx, iIdx, newWeight) {
+        function adminUpdateItemWeight(cIdx, iIdx, newWeight) {
             casesDB[cIdx].items[iIdx].weight = Math.max(1, Number(newWeight) || 1);
-            await saveConfigToCloud();
+            saveAllState();
             refreshUI();
             showToast('Tushish ehtimoli yangilandi!', 'success');
         }
 
-        async function adminCreateCase(e) {
+        function adminCreateCase(e) {
             e.preventDefault();
             const name = document.getElementById('new-case-name').value.trim();
             const price = Math.max(0, Number(document.getElementById('new-case-price').value) || 0);
@@ -1875,23 +1621,23 @@
 
             document.getElementById('new-case-name').value = '';
             document.getElementById('new-case-price').value = '';
-            await saveConfigToCloud();
+            saveAllState();
             refreshUI();
             renderAdminData();
             showToast(`"${name}" keysi yaratildi!`, 'success');
         }
 
-        async function adminDeleteCase(cIdx) {
+        function adminDeleteCase(cIdx) {
             if (casesDB.length <= 1) return;
             casesDB.splice(cIdx, 1);
             activeCaseId = casesDB[0].id;
-            await saveConfigToCloud();
+            saveAllState();
             refreshUI();
             renderAdminData();
             showToast('Keys o\'chirildi.', 'info');
         }
 
-        async function adminCreatePromo(e) {
+        function adminCreatePromo(e) {
             e.preventDefault();
             const code = document.getElementById('new-promo-code').value.trim().toUpperCase();
             const reward = Math.max(1, Number(document.getElementById('new-promo-reward').value) || 100);
@@ -1900,25 +1646,27 @@
             promosDB.push({ code, reward });
             document.getElementById('new-promo-code').value = '';
             document.getElementById('new-promo-reward').value = '';
-            await saveConfigToCloud();
+            saveAllState();
             renderAdminData();
             showToast(`${code} promokodi qo'shildi!`, 'success');
         }
 
-        async function adminDeletePromo(idx) {
+        function adminDeletePromo(idx) {
             promosDB.splice(idx, 1);
-            await saveConfigToCloud();
+            saveAllState();
             renderAdminData();
             showToast('Promokod o\'chirildi.', 'info');
         }
 
-        async function adminChangePassword(e) {
+        // Admin Parolni o'zgartirish (o'zgartirilgandan so'ng FAQAT yangi parol ishlaydi!)
+        function adminChangePassword(e) {
             e.preventDefault();
             const oldPass = document.getElementById('sec-old-pass').value;
             const newPass = document.getElementById('sec-new-pass').value;
             const confirmPass = document.getElementById('sec-confirm-pass').value;
+            const currentSecret = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
 
-            if (oldPass !== adminSecretPass) {
+            if (oldPass !== currentSecret) {
                 showToast('Amaldagi admin parol noto\'g\'ri kiritildi!', 'error');
                 return;
             }
@@ -1931,55 +1679,49 @@
                 return;
             }
 
-            adminSecretPass = newPass;
-            await saveConfigToCloud();
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, newPass);
             document.getElementById('sec-old-pass').value = '';
             document.getElementById('sec-new-pass').value = '';
             document.getElementById('sec-confirm-pass').value = '';
-            showToast('Admin paroli barcha qurilmalar uchun yangilandi!', 'success');
+            showToast('Admin paroli muvaffaqiyatli o\'zgartirildi! Endi faqat yangi parol ishlaydi.', 'success');
         }
 
         /* =========================================================
            10. JONLI LENTA VA BILDIRISHNOMALAR (TOAST)
         ========================================================= */
-        async function publishLiveDropToCloud(username, item) {
-            if (!firebaseReady || !currentAuthUser) return;
-            const id = `${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-            try {
-                await setDoc(dropDocRef(id), {
-                    username,
-                    item: {
-                        name: item.name,
-                        rarity: item.rarity,
-                        svg: item.svg,
-                        color: item.color
-                    },
-                    timestamp: Date.now()
-                });
-            } catch (err) {
-                console.error(err);
+        const BOT_NAMES = ['Sardor_01', 'Bekzod', 'JasurVIP', 'Azizbek', 'Diyor', 'Malika', 'Shoxrux', 'Javohir'];
+
+        function addLiveTickerItem(username, item) {
+            const ticker = document.getElementById('live-ticker');
+            const r = RARITY_INFO[item.rarity] || RARITY_INFO.common;
+            const el = document.createElement('div');
+            el.className = `shrink-0 flex items-center gap-2 px-2.5 py-1 rounded-xl border ${r.border} text-xs`;
+            el.innerHTML = `
+                <div class="w-6 h-5">${getItemSVG(item.svg, item.color)}</div>
+                <div>
+                    <p class="font-bold text-white leading-none">${item.name}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${username}</p>
+                </div>
+            `;
+            ticker.prepend(el);
+            if (ticker.children.length > 14) {
+                ticker.removeChild(ticker.lastChild);
             }
         }
 
-        function renderLiveTickerFromCloud(drops) {
-            const ticker = document.getElementById('live-ticker');
-            if (!drops || drops.length === 0) {
-                ticker.innerHTML = `<span class="text-xs text-slate-500">Hali yutuqlar yo'q. Birinchi bo'lib keys oching!</span>`;
-                return;
+        function initLiveTicker() {
+            for (let i = 0; i < 8; i++) {
+                const randCase = casesDB[Math.floor(Math.random() * casesDB.length)];
+                const randItem = randCase.items[Math.floor(Math.random() * randCase.items.length)];
+                const randBot = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+                addLiveTickerItem(randBot, randItem);
             }
-            ticker.innerHTML = drops.map(d => {
-                const item = d.item;
-                const r = RARITY_INFO[item.rarity] || RARITY_INFO.common;
-                return `
-                    <div class="shrink-0 flex items-center gap-2 px-2.5 py-1 rounded-xl border ${r.border} text-xs">
-                        <div class="w-6 h-5">${getItemSVG(item.svg, item.color)}</div>
-                        <div>
-                            <p class="font-bold text-white leading-none">${item.name}</p>
-                            <p class="text-[10px] text-slate-400 mt-0.5">${d.username}</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            setInterval(() => {
+                const randCase = casesDB[Math.floor(Math.random() * casesDB.length)];
+                const randItem = pickWeightedItem(randCase.items);
+                const randBot = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+                addLiveTickerItem(randBot, randItem);
+            }, 6500);
         }
 
         function showToast(message, type = 'info') {
@@ -2001,25 +1743,11 @@
             }, 3200);
         }
 
-        // HTML inline onclick hodisalari uchun funksiyalarni global oynaga biriktirish
-        Object.assign(window, {
-            switchAuthTab, fillLoginUsername, handleRegister, handleLogin, logoutUser,
-            toggleProfileDropdown, switchMainView, selectCase, startSpin,
-            keepWonItem, sellWonItem, sellInventoryItem, sellAllItems,
-            claimFreeBonus, redeemPromoCode, toggleSound,
-            openAdminAuthModal, closeAdminAuthModal, verifyAdminPassword,
-            openAdminPanel, closeAdminPanel, switchAdminTab, renderAdminData,
-            adminAdjustBalance, adminSetExactBalance, adminModifyAnyUserBalance,
-            adminPromptSetUserBalance, adminToggleBanUser, adminDeleteUser,
-            adminUpdateCasePrice, adminUpdateItemWeight, adminCreateCase, adminDeleteCase,
-            adminCreatePromo, adminDeletePromo, adminChangePassword
-        });
-
         /* =========================================================
            11. SAHIFA YUKLANGANDA ISHGA TUSHIRISH
         ========================================================= */
         window.addEventListener('DOMContentLoaded', () => {
-            initCloudSync();
+            initLiveTicker();
             refreshUI();
         });
     </script>
