@@ -24,32 +24,14 @@
                 radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08) 0%, transparent 45%);
         }
 
-        /* Maxsus skrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #111625;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #2a344d;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #f59e0b;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #111625; }
+        ::-webkit-scrollbar-thumb { background: #2a344d; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
 
-        /* No-scrollbar mobil menyular uchun */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Rarity ranglari */
         .rarity-common { border-color: #64748b; background: linear-gradient(180deg, rgba(100,116,139,0.18) 0%, rgba(15,23,42,0.9) 100%); }
         .rarity-rare { border-color: #3b82f6; background: linear-gradient(180deg, rgba(59,130,246,0.22) 0%, rgba(15,23,42,0.9) 100%); }
         .rarity-epic { border-color: #a855f7; background: linear-gradient(180deg, rgba(168,85,247,0.25) 0%, rgba(15,23,42,0.9) 100%); }
@@ -59,29 +41,23 @@
         .glow-legendary { box-shadow: 0 0 25px rgba(245, 158, 11, 0.25); }
         .glow-ancient { box-shadow: 0 0 30px rgba(239, 68, 68, 0.3); }
 
-        /* Ruletka animatsiya konteyneri */
         .roulette-mask {
             mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
             -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
         }
 
-        /* Xato kiritilganda titrash animatsiyasi */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-8px); }
             40%, 80% { transform: translateX(8px); }
         }
-        .animate-shake {
-            animation: shake 0.38s ease-in-out;
-        }
+        .animate-shake { animation: shake 0.38s ease-in-out; }
 
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
         }
-        .animate-float {
-            animation: floatSlow 3s ease-in-out infinite;
-        }
+        .animate-float { animation: floatSlow 3s ease-in-out infinite; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
@@ -126,7 +102,7 @@
                         class="w-full px-4 py-3.5 rounded-xl bg-[#0b0e17] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 text-base transition">
                 </div>
                 <div id="login-error" class="hidden text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3.5 py-2.5"></div>
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
+                <button id="login-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
                     Hisobga kirish
                 </button>
             </form>
@@ -149,38 +125,34 @@
                         class="w-full px-4 py-3.5 rounded-xl bg-[#0b0e17] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 text-base transition">
                 </div>
                 <div id="reg-error" class="hidden text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3.5 py-2.5"></div>
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
+                <button id="reg-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
                     Ro'yxatdan o'tish (+1,000 🪙 bonus)
                 </button>
             </form>
 
             <!-- Saqlangan akkauntlar ro'yxati (tez kirish) -->
             <div id="saved-accounts-box" class="mt-6 pt-5 border-t border-slate-800 hidden">
-                <p class="text-xs font-semibold text-slate-400 mb-2.5">Avval yaratilgan hisoblar (Ismni bosing):</p>
+                <p class="text-xs font-semibold text-slate-400 mb-2.5">Ushbu qurilmadagi hisoblar (Ismni bosing):</p>
                 <div id="saved-accounts-list" class="flex flex-wrap gap-2"></div>
             </div>
         </div>
     </div>
 
-    <!-- JONLI YUTUQLAR LENTASI (LIVE DROP TICKER) -->
+    <!-- JONLI YUTUQLAR LENTASI -->
     <div class="bg-[#080b12] border-b border-slate-800/80 py-2 px-3 overflow-hidden">
         <div class="max-w-7xl mx-auto flex items-center gap-3">
             <div class="flex items-center gap-1.5 shrink-0 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                 <span class="text-[11px] font-extrabold text-emerald-400 tracking-wide uppercase">Jonli Lenta</span>
             </div>
-            <div id="live-ticker" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5">
-                <!-- JS orqali to'ldiriladi -->
-            </div>
+            <div id="live-ticker" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5"></div>
         </div>
     </div>
 
-    <!-- YUQORI HEADER (MOBIL VA DESKTOP UCHUN MOSLASHUVCHAN) -->
+    <!-- YUQORI HEADER -->
     <header class="sticky top-0 z-40 bg-[#0e1320]/90 backdrop-blur-lg border-b border-slate-800/90">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
             <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-                
-                <!-- Brend / Logo -->
                 <div onclick="switchMainView('cases')" class="flex items-center gap-2.5 cursor-pointer group">
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
@@ -189,13 +161,11 @@
                     </div>
                     <div>
                         <span class="text-base sm:text-xl font-black tracking-tight text-white block leading-none">BULBUL <span class="text-amber-400">DROP</span></span>
-                        <span class="text-[10px] sm:text-xs text-slate-400 font-medium">Keyslar O'yini</span>
+                        <span id="db-status-label" class="text-[10px] sm:text-xs text-amber-400 font-semibold">Baza ulanmoqda...</span>
                     </div>
                 </div>
 
-                <!-- O'ng tomon: Balans, Ovoz, Admin, Profil -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
-                    <!-- Balans ko'rsatkichi -->
                     <div class="flex items-center gap-1.5 bg-[#161d30] border border-amber-500/30 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl">
                         <span class="text-sm sm:text-base">🪙</span>
                         <span id="user-balance" class="text-xs sm:text-sm font-extrabold text-amber-400">0</span>
@@ -205,20 +175,17 @@
                         </button>
                     </div>
 
-                    <!-- Ovoz tugmasi -->
                     <button onclick="toggleSound()" id="sound-toggle-btn" title="Ovozni yoqish/o'chirish"
                         class="p-2 sm:p-2.5 rounded-xl bg-[#161d30] border border-slate-700/70 text-slate-300 hover:text-white transition">
                         🔊
                     </button>
 
-                    <!-- Admin Panel tugmasi -->
                     <button onclick="openAdminAuthModal()"
                         class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold transition active:scale-95">
                         <span>🛡️</span>
                         <span class="hidden sm:inline">Admin Panel</span>
                     </button>
 
-                    <!-- Foydalanuvchi Profili & Chiqish -->
                     <div class="relative">
                         <button onclick="toggleProfileDropdown()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#161d30] hover:bg-[#1e2740] border border-slate-700/80 text-xs sm:text-sm font-bold text-white transition">
                             <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-[11px] font-black uppercase" id="header-avatar">U</span>
@@ -226,7 +193,6 @@
                             <span class="text-slate-400 text-[10px]">▼</span>
                         </button>
 
-                        <!-- Profil ochiladigan menyu -->
                         <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-[#13192b] border border-slate-700/90 rounded-2xl shadow-2xl p-2 z-50">
                             <div class="px-3 py-2 border-b border-slate-800 mb-1.5">
                                 <p class="text-xs text-slate-400">Faol hisob:</p>
@@ -244,7 +210,6 @@
                 </div>
             </div>
 
-            <!-- Navigatsiya tablari (Barcha qurilmalarda qulay) -->
             <nav class="flex items-center gap-2 mt-2.5 pt-2.5 border-t border-slate-800/60 overflow-x-auto no-scrollbar">
                 <button onclick="switchMainView('cases')" id="nav-cases"
                     class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shrink-0 transition">
@@ -253,7 +218,7 @@
                 <button onclick="switchMainView('inventory')" id="nav-inventory"
                     class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#161d30] text-slate-300 hover:text-white shrink-0 transition">
                     <span>🎒</span> Inventar
-                    <span id="nav-inv-badge" class="bg-slate-700 text-white px-1.5 py-0.2 rounded-md text-[11px]">0</span>
+                    <span id="nav-inv-badge" class="bg-slate-700 text-white px-1.5 py-0.5 rounded-md text-[11px]">0</span>
                 </button>
                 <button onclick="switchMainView('bonus')" id="nav-bonus"
                     class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#161d30] text-slate-300 hover:text-white shrink-0 transition">
@@ -265,11 +230,8 @@
 
     <!-- ASOSIY KONTENT -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
-
         <!-- 1. KEYSLAR VA RULETKA BO'LIMI -->
         <section id="view-cases" class="space-y-6 sm:space-y-8">
-            
-            <!-- Tanlangan Keys va Ruletka Maydoni -->
             <div id="case-opener-box" class="bg-[#121829] border border-slate-800/90 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-xl">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
@@ -286,21 +248,14 @@
                     </div>
                 </div>
 
-                <!-- Ruletka yo'lagi -->
                 <div class="relative bg-[#090d16] border-2 border-slate-800 rounded-2xl h-36 sm:h-44 overflow-hidden roulette-mask mb-5 flex items-center">
-                    <!-- Markaziy ko'rsatkich chizig'i -->
                     <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_15px_#f59e0b]">
                         <div class="w-3.5 h-3.5 bg-amber-400 rotate-45 -translate-x-[5px] -translate-y-1.5"></div>
                         <div class="w-3.5 h-3.5 bg-amber-400 rotate-45 -translate-x-[5px] absolute bottom-0 translate-y-1.5"></div>
                     </div>
-
-                    <!-- Aylanuvchi lenta -->
-                    <div id="roulette-track" class="flex items-center gap-3 px-4 will-change-transform">
-                        <!-- JS orqali buyumlar chiqariladi -->
-                    </div>
+                    <div id="roulette-track" class="flex items-center gap-3 px-4 will-change-transform"></div>
                 </div>
 
-                <!-- Ochish tugmasi -->
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                     <button id="spin-btn" onclick="startSpin()"
                         class="w-full sm:w-auto min-w-[240px] py-3.5 sm:py-4 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black text-base sm:text-lg shadow-lg shadow-amber-500/25 active:scale-[0.98] transition">
@@ -308,18 +263,14 @@
                     </button>
                 </div>
 
-                <!-- Keys ichidagi buyumlar ro'yxati -->
                 <div class="mt-7 pt-6 border-t border-slate-800/80">
                     <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3.5">
                         Ushbu keys ichidagi buyumlar va tushish ehtimoli:
                     </h3>
-                    <div id="case-contents-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3">
-                        <!-- JS orqali to'ldiriladi -->
-                    </div>
+                    <div id="case-contents-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3"></div>
                 </div>
             </div>
 
-            <!-- Barcha Keyslar Ro'yxati -->
             <div>
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2">
@@ -327,9 +278,7 @@
                     </h2>
                     <span class="text-xs text-slate-400">Ochish uchun keysni tanlang</span>
                 </div>
-                <div id="cases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    <!-- JS orqali to'ldiriladi -->
-                </div>
+                <div id="cases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
             </div>
         </section>
 
@@ -348,20 +297,14 @@
                     💰 Barchasini sotish
                 </button>
             </div>
-
-            <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-                <!-- JS orqali to'ldiriladi -->
-            </div>
+            <div id="inventory-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
         </section>
 
         <!-- 3. BEPUL BONUS VA PROMOKOD BO'LIMI -->
         <section id="view-bonus" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Har 60 soniyalik bepul bonus -->
             <div class="bg-[#121829] border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
                 <div>
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl mb-4">
-                        ⏳
-                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl mb-4">⏳</div>
                     <h3 class="text-lg sm:text-xl font-black text-white">Har Daqiqalik Bepul Bonus</h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
                         Har 60 soniyada hisobingizga bepul <span class="text-amber-400 font-bold">+150 🪙</span> tanga olishingiz mumkin!
@@ -375,12 +318,9 @@
                 </div>
             </div>
 
-            <!-- Promokod kiritish -->
             <div class="bg-[#121829] border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
                 <div>
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-4">
-                        🎟️
-                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-4">🎟️</div>
                     <h3 class="text-lg sm:text-xl font-black text-white">Promokodni Faollashtirish</h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
                         Maxsus promokodingiz bormi? Uni kiriting va bir zumda bonus tangalarga ega bo'ling.
@@ -389,31 +329,25 @@
                 <form onsubmit="redeemPromoCode(event)" class="mt-6 flex flex-col sm:flex-row gap-2.5">
                     <input id="promo-input" type="text" placeholder="Promokodni kiriting..." required
                         class="flex-1 px-4 py-3.5 rounded-xl bg-[#0b0e17] border border-slate-700 text-white uppercase placeholder-slate-500 focus:outline-none focus:border-amber-500 text-sm sm:text-base">
-                    <button type="submit"
+                    <button id="promo-submit-btn" type="submit"
                         class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm sm:text-base transition active:scale-95">
                         Faollashtirish
                     </button>
                 </form>
             </div>
         </section>
-
     </main>
 
-    <!-- YUTUQ MODALI (WIN MODAL) -->
+    <!-- YUTUQ MODALI -->
     <div id="win-modal" class="fixed inset-0 z-[80] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
         <div id="win-modal-card" class="w-full max-w-sm bg-[#13192b] border-2 border-amber-500 rounded-3xl p-6 text-center shadow-2xl transform transition-all">
             <span id="win-rarity-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 mb-3">
                 Afsonaviy
             </span>
             <h3 class="text-xl sm:text-2xl font-black text-white mb-4">Tabriklaymiz! Yutuq:</h3>
-            
-            <div id="win-item-art" class="w-36 h-36 mx-auto my-2 flex items-center justify-center animate-float">
-                <!-- SVG rasm -->
-            </div>
-
+            <div id="win-item-art" class="w-36 h-36 mx-auto my-2 flex items-center justify-center animate-float"></div>
             <h4 id="win-item-name" class="text-lg sm:text-xl font-extrabold text-white mt-2">Buyum nomi</h4>
             <p class="text-amber-400 font-black text-lg mt-1"><span id="win-item-price">0</span> 🪙</p>
-
             <div class="grid grid-cols-2 gap-3 mt-6">
                 <button onclick="keepWonItem()"
                     class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
@@ -427,25 +361,19 @@
         </div>
     </div>
 
-    <!-- ADMIN PANEL PAROL MODALI (HECH QANDAY PAROL ISHORASISIZ) -->
+    <!-- ADMIN PANEL PAROL MODALI -->
     <div id="admin-auth-modal" class="fixed inset-0 z-[85] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
         <div id="admin-auth-box" class="w-full max-w-sm bg-[#13192b] border border-slate-700/90 rounded-3xl p-6 sm:p-7 text-center shadow-2xl">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-4">
-                🔐
-            </div>
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-4">🔐</div>
             <h3 class="text-lg sm:text-xl font-black text-white">ADMIN PANELGA KIRISH</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-5">
-                Davom etish uchun maxsus admin parolini kiriting.
-            </p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-5">Davom etish uchun maxsus admin parolini kiriting.</p>
 
             <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
                 <input id="admin-pass-input" type="password" autocomplete="off" required placeholder="Parolni kiriting..."
                     class="w-full px-4 py-3.5 rounded-xl bg-[#0b0e17] border border-slate-700 text-center text-white font-bold tracking-widest focus:outline-none focus:border-amber-500 text-base">
-                
                 <div id="admin-pass-error" class="hidden text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl py-2 px-3">
                     Noto'g'ri parol! Kirish taqiqlangan.
                 </div>
-
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                     <button type="button" onclick="closeAdminAuthModal()"
                         class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">
@@ -460,11 +388,9 @@
         </div>
     </div>
 
-    <!-- ADMIN PANEL ASOSIY MODALI (TO'LIQ BOSHQARUV) -->
+    <!-- ADMIN PANEL ASOSIY MODALI -->
     <div id="admin-panel-modal" class="fixed inset-0 z-[88] hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
         <div class="w-full max-w-5xl bg-[#111625] border border-slate-700/90 rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
-            
-            <!-- Admin Header -->
             <div class="bg-[#0b0e17] px-4 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-xl">🛡️</span>
@@ -473,12 +399,16 @@
                         <p class="text-[11px] text-slate-400">To'liq tizim va xavfsizlik boshqaruvi</p>
                     </div>
                 </div>
-                <button onclick="closeAdminPanel()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 text-xs sm:text-sm font-bold transition">
-                    ✕ Yopish
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="manualRefreshAdmin()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-bold transition">
+                        🔄 Yangilash
+                    </button>
+                    <button onclick="closeAdminPanel()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 text-xs sm:text-sm font-bold transition">
+                        ✕ Yopish
+                    </button>
+                </div>
             </div>
 
-            <!-- Admin Tablar -->
             <div class="bg-[#0e1320] px-3 sm:px-6 py-2.5 border-b border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
                 <button onclick="switchAdminTab('stats')" id="atab-stats" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shrink-0">
                     📊 Statistika & Balans
@@ -497,10 +427,8 @@
                 </button>
             </div>
 
-            <!-- Admin Kontent -->
             <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
-                
-                <!-- 1. STATISTIKA VA BALANS -->
+                <!-- 1. STATISTIKA -->
                 <div id="admin-sec-stats" class="space-y-6">
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                         <div class="bg-[#161d30] border border-slate-800 p-4 rounded-2xl">
@@ -517,11 +445,10 @@
                         </div>
                         <div class="bg-[#161d30] border border-slate-800 p-4 rounded-2xl">
                             <p class="text-xs text-slate-400">Jami hisoblar</p>
-                            <p id="stat-users" class="text-xl sm:text-2xl font-black text-indigo-400 mt-1">1</p>
+                            <p id="stat-users" class="text-xl sm:text-2xl font-black text-indigo-400 mt-1">0</p>
                         </div>
                     </div>
 
-                    <!-- Faol foydalanuvchi balansini boshqarish -->
                     <div class="bg-[#161d30] border border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4">
                         <h4 class="text-sm sm:text-base font-extrabold text-white">
                             💰 Faol hisob balansini boshqarish (<span id="admin-target-user" class="text-amber-400"></span>)
@@ -541,9 +468,8 @@
                     </div>
                 </div>
 
-                <!-- 2. KEYSLAR VA EHTIMOLLIK -->
+                <!-- 2. KEYSLAR -->
                 <div id="admin-sec-cases" class="hidden space-y-6">
-                    <!-- Yangi keys qo'shish -->
                     <form onsubmit="adminCreateCase(event)" class="bg-[#161d30] border border-slate-800 p-4 sm:p-5 rounded-2xl space-y-3">
                         <h4 class="text-sm sm:text-base font-extrabold text-white">➕ Yangi Keys Yaratish</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -556,15 +482,13 @@
                             </button>
                         </div>
                     </form>
-
-                    <!-- Mavjud keyslarni tahrirlash -->
                     <div id="admin-cases-list" class="space-y-4"></div>
                 </div>
 
                 <!-- 3. PROMOKODLAR -->
                 <div id="admin-sec-promos" class="hidden space-y-5">
                     <form onsubmit="adminCreatePromo(event)" class="bg-[#161d30] border border-slate-800 p-4 sm:p-5 rounded-2xl space-y-3">
-                        <h4 class="text-sm sm:text-base font-extrabold text-white">➕ Yangi Promokod Yaratish</h4>
+                        <h4 class="text-sm sm:text-base font-extrabold text-white">➕ Yangi Promokod Yaratish (Barcha qurilmalarda ishlaydi)</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <input id="new-promo-code" type="text" required placeholder="Kod (masalan: BONUS500)"
                                 class="px-3.5 py-2.5 rounded-xl bg-[#0b0e17] border border-slate-700 text-white uppercase text-sm">
@@ -575,17 +499,19 @@
                             </button>
                         </div>
                     </form>
-
                     <div id="admin-promos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
 
-                <!-- 4. FOYDALANUVCHILAR RO'YXATI -->
+                <!-- 4. FOYDALANUVCHILAR -->
                 <div id="admin-sec-users" class="hidden space-y-4">
-                    <h4 class="text-sm sm:text-base font-extrabold text-white">👥 Ro'yxatdan o'tgan foydalanuvchilar</h4>
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm sm:text-base font-extrabold text-white">👥 Ro'yxatdan o'tgan barcha foydalanuvchilar</h4>
+                        <span id="admin-users-count-badge" class="text-xs font-bold text-amber-400"></span>
+                    </div>
                     <div id="admin-users-list" class="space-y-2.5"></div>
                 </div>
 
-                <!-- 5. ADMIN PAROL VA XAVFSIZLIK -->
+                <!-- 5. XAVFSIZLIK -->
                 <div id="admin-sec-security" class="hidden space-y-5">
                     <div class="bg-[#161d30] border border-amber-500/30 p-5 sm:p-6 rounded-2xl max-w-lg">
                         <h4 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
@@ -617,7 +543,6 @@
                         </form>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -630,7 +555,38 @@
         </div>
     </footer>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore, doc, getDoc, setDoc, deleteDoc,
+            collection, getDocs, onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        /* =========================================================
+           0. FIREBASE SOZLAMALARI (O'ZINGIZNIKINI SHU YERGA QO'YING)
+        ========================================================= */
+        const FIREBASE_CONFIG = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const isFirebaseConfigured = !FIREBASE_CONFIG.apiKey.startsWith("YOUR_");
+        let db = null;
+
+        if (isFirebaseConfigured) {
+            const app = initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app);
+            document.getElementById("db-status-label").textContent = "● Umumiy baza ulandi";
+            document.getElementById("db-status-label").className = "text-[10px] sm:text-xs text-emerald-400 font-semibold";
+        } else {
+            document.getElementById("db-status-label").textContent = "⚠ Mahalliy rejim (Firebase kalitini kiriting)";
+            document.getElementById("db-status-label").className = "text-[10px] sm:text-xs text-amber-400 font-semibold";
+        }
+
         /* =========================================================
            1. ASOSIY MA'LUMOTLAR VA KONFIGURATSIYA
         ========================================================= */
@@ -643,12 +599,6 @@
             GLOBAL_STATS: 'bulbul_drop_stats_v2'
         };
 
-        // Birinchi marta ishga tushganda standart admin parol (0219) o'rnatiladi,
-        // lekin o'zgartirilgandan keyin FAQAT o'zgartirilgan parol ishlaydi!
-        if (!localStorage.getItem(STORAGE_KEYS.ADMIN_PASS)) {
-            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, '0219');
-        }
-
         const RARITY_INFO = {
             common: { label: 'Oddiy', color: '#94a3b8', border: 'rarity-common' },
             rare: { label: 'Noyob', color: '#60a5fa', border: 'rarity-rare' },
@@ -657,7 +607,6 @@
             ancient: { label: 'Qadimiy', color: '#f87171', border: 'rarity-ancient' }
         };
 
-        // Inline SVG rasmlar generatori (tashqi rasm URL larisiz)
         function getItemSVG(type, primaryColor) {
             const icons = {
                 pistol: `<svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-lg">
@@ -695,42 +644,27 @@
 
         const DEFAULT_CASES = [
             {
-                id: 'case_daily',
-                name: 'Bepul Kundalik Keys',
-                price: 0,
-                badge: 'Bepul',
-                icon: 'bird',
-                color: '#10b981',
+                id: 'case_daily', name: 'Bepul Kundalik Keys', price: 0, badge: 'Bepul', icon: 'bird', color: '#10b981',
                 items: [
                     { name: 'Kumush Tangalar', price: 25, rarity: 'common', weight: 45, svg: 'gem', color: '#94a3b8' },
-                    { name: 'Ko\'k Qanot', price: 60, rarity: 'rare', weight: 30, svg: 'bird', color: '#3b82f6' },
+                    { name: "Ko'k Qanot", price: 60, rarity: 'rare', weight: 30, svg: 'bird', color: '#3b82f6' },
                     { name: 'Binafsha Pistolet', price: 140, rarity: 'epic', weight: 15, svg: 'pistol', color: '#a855f7' },
                     { name: 'Oltin Bulbul', price: 350, rarity: 'legendary', weight: 8, svg: 'bird', color: '#f59e0b' },
                     { name: 'Qirollik Toji', price: 900, rarity: 'ancient', weight: 2, svg: 'crown', color: '#ef4444' }
                 ]
             },
             {
-                id: 'case_starter',
-                name: 'Boshlang\'ich Keys',
-                price: 100,
-                badge: 'Ommabop',
-                icon: 'pistol',
-                color: '#3b82f6',
+                id: 'case_starter', name: "Boshlang'ich Keys", price: 100, badge: 'Ommabop', icon: 'pistol', color: '#3b82f6',
                 items: [
-                    { name: 'Po\'lat Pistolet', price: 50, rarity: 'common', weight: 40, svg: 'pistol', color: '#94a3b8' },
+                    { name: "Po'lat Pistolet", price: 50, rarity: 'common', weight: 40, svg: 'pistol', color: '#94a3b8' },
                     { name: 'Kiber Miltiq', price: 120, rarity: 'rare', weight: 32, svg: 'rifle', color: '#3b82f6' },
-                    { name: 'Ametist Tig\'', price: 260, rarity: 'epic', weight: 18, svg: 'knife', color: '#a855f7' },
+                    { name: "Ametist Tig'", price: 260, rarity: 'epic', weight: 18, svg: 'knife', color: '#a855f7' },
                     { name: 'Oltin Avtomat', price: 550, rarity: 'legendary', weight: 8, svg: 'rifle', color: '#f59e0b' },
                     { name: 'Yoqut Kerambit', price: 1400, rarity: 'ancient', weight: 2, svg: 'knife', color: '#ef4444' }
                 ]
             },
             {
-                id: 'case_golden',
-                name: 'Oltin Bulbul',
-                price: 350,
-                badge: 'Xit',
-                icon: 'bird',
-                color: '#f59e0b',
+                id: 'case_golden', name: 'Oltin Bulbul', price: 350, badge: 'Xit', icon: 'bird', color: '#f59e0b',
                 items: [
                     { name: 'Bronza Qush', price: 180, rarity: 'common', weight: 38, svg: 'bird', color: '#94a3b8' },
                     { name: 'Safir Olmos', price: 380, rarity: 'rare', weight: 30, svg: 'gem', color: '#3b82f6' },
@@ -740,46 +674,31 @@
                 ]
             },
             {
-                id: 'case_cyber',
-                name: 'Kiber Quti',
-                price: 800,
-                badge: 'Kuchli',
-                icon: 'rifle',
-                color: '#a855f7',
+                id: 'case_cyber', name: 'Kiber Quti', price: 800, badge: 'Kuchli', icon: 'rifle', color: '#a855f7',
                 items: [
                     { name: 'Neon Pistolet', price: 420, rarity: 'common', weight: 36, svg: 'pistol', color: '#94a3b8' },
                     { name: 'Plazma Miltiq', price: 850, rarity: 'rare', weight: 30, svg: 'rifle', color: '#3b82f6' },
-                    { name: 'Kiber Tig\'', price: 1700, rarity: 'epic', weight: 21, svg: 'knife', color: '#a855f7' },
+                    { name: "Kiber Tig'", price: 1700, rarity: 'epic', weight: 21, svg: 'knife', color: '#a855f7' },
                     { name: 'Giper Bulbul', price: 3400, rarity: 'legendary', weight: 10, svg: 'bird', color: '#f59e0b' },
                     { name: 'Kvant Toj', price: 7500, rarity: 'ancient', weight: 3, svg: 'crown', color: '#ef4444' }
                 ]
             },
             {
-                id: 'case_legend',
-                name: 'Afsonaviy Xazina',
-                price: 2000,
-                badge: 'VIP',
-                icon: 'gem',
-                color: '#ec4899',
+                id: 'case_legend', name: 'Afsonaviy Xazina', price: 2000, badge: 'VIP', icon: 'gem', color: '#ec4899',
                 items: [
                     { name: 'Zumrad Tosh', price: 1100, rarity: 'rare', weight: 38, svg: 'gem', color: '#3b82f6' },
-                    { name: 'Ajdarho Miltig\'i', price: 2200, rarity: 'epic', weight: 32, svg: 'rifle', color: '#a855f7' },
+                    { name: "Ajdarho Miltig'i", price: 2200, rarity: 'epic', weight: 32, svg: 'rifle', color: '#a855f7' },
                     { name: 'Oltin Kerambit', price: 4600, rarity: 'legendary', weight: 20, svg: 'knife', color: '#f59e0b' },
                     { name: 'Afsonaviy Bulbul', price: 9500, rarity: 'legendary', weight: 7, svg: 'bird', color: '#f59e0b' },
                     { name: 'Qadimiy Xazina Toji', price: 18000, rarity: 'ancient', weight: 3, svg: 'crown', color: '#ef4444' }
                 ]
             },
             {
-                id: 'case_royal',
-                name: 'Qirollik Toji',
-                price: 5000,
-                badge: 'Elita',
-                icon: 'crown',
-                color: '#ef4444',
+                id: 'case_royal', name: 'Qirollik Toji', price: 5000, badge: 'Elita', icon: 'crown', color: '#ef4444',
                 items: [
                     { name: 'Qirol Pistoleti', price: 2800, rarity: 'rare', weight: 35, svg: 'pistol', color: '#3b82f6' },
                     { name: 'Olmos Miltiq', price: 5500, rarity: 'epic', weight: 32, svg: 'rifle', color: '#a855f7' },
-                    { name: 'Oltin Tig\'', price: 11500, rarity: 'legendary', weight: 20, svg: 'knife', color: '#f59e0b' },
+                    { name: "Oltin Tig'", price: 11500, rarity: 'legendary', weight: 20, svg: 'knife', color: '#f59e0b' },
                     { name: 'Shoh Bulbul', price: 24000, rarity: 'legendary', weight: 9, svg: 'bird', color: '#f59e0b' },
                     { name: 'Mutlaq Hukmdor Toji', price: 50000, rarity: 'ancient', weight: 4, svg: 'crown', color: '#ef4444' }
                 ]
@@ -792,17 +711,16 @@
         ];
 
         /* =========================================================
-           2. HOLAT (STATE) VA MA'LUMOTLARNI YUKLASH
+           2. HOLAT (STATE) VA MA'LUMOTLARNI SAQLASH (FIREBASE + CACHE)
         ========================================================= */
         let usersDB = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
         let currentUsername = localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || null;
         let casesDB = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASES) || 'null') || DEFAULT_CASES;
         let promosDB = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROMOS) || 'null') || DEFAULT_PROMOS;
         let globalStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.GLOBAL_STATS) || 'null') || {
-            opened: 0,
-            spent: 0,
-            won: 0
+            opened: 0, spent: 0, won: 0
         };
+        let adminSecret = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || '0219';
 
         let activeCaseId = casesDB[0].id;
         let isSpinning = false;
@@ -810,16 +728,150 @@
         let pendingWonItem = null;
         let bonusInterval = null;
 
-        function saveAllState() {
+        function saveLocalCache() {
             localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersDB));
-            if (currentUsername) {
-                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, currentUsername);
-            } else {
-                localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-            }
+            if (currentUsername) localStorage.setItem(STORAGE_KEYS.CURRENT_USER, currentUsername);
+            else localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
             localStorage.setItem(STORAGE_KEYS.CASES, JSON.stringify(casesDB));
             localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(promosDB));
             localStorage.setItem(STORAGE_KEYS.GLOBAL_STATS, JSON.stringify(globalStats));
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, adminSecret);
+        }
+
+        async function syncUserToCloud(userObj) {
+            if (!userObj || !userObj.username) return;
+            usersDB[userObj.username] = userObj;
+            saveLocalCache();
+            if (db) {
+                await setDoc(doc(db, 'users', userObj.username), userObj, { merge: true });
+            }
+        }
+
+        async function loadAllUsersFromCloud() {
+            if (!db) return usersDB;
+            const snap = await getDocs(collection(db, 'users'));
+            const loaded = {};
+            snap.forEach(d => {
+                const u = d.data();
+                const uname = u.username || d.id;
+                loaded[uname] = {
+                    username: uname,
+                    password: u.password || '',
+                    balance: Number(u.balance || 0),
+                    inventory: Array.isArray(u.inventory) ? u.inventory : [],
+                    usedPromos: Array.isArray(u.usedPromos) ? u.usedPromos : [],
+                    lastBonusTime: Number(u.lastBonusTime || 0),
+                    lastDailyCaseTime: Number(u.lastDailyCaseTime || 0)
+                };
+            });
+            usersDB = loaded;
+            saveLocalCache();
+            return usersDB;
+        }
+
+        async function loadAllPromosFromCloud() {
+            if (!db) return promosDB;
+            const snap = await getDocs(collection(db, 'promos'));
+            const list = [];
+            snap.forEach(d => {
+                const p = d.data();
+                list.push({ code: (p.code || d.id).toUpperCase(), reward: Number(p.reward || 0) });
+            });
+            promosDB = list;
+            saveLocalCache();
+            return promosDB;
+        }
+
+        async function syncCasesToCloud() {
+            saveLocalCache();
+            if (db) {
+                await setDoc(doc(db, 'system', 'cases'), { list: casesDB });
+            }
+        }
+
+        async function syncStatsToCloud() {
+            saveLocalCache();
+            if (db) {
+                await setDoc(doc(db, 'system', 'stats'), globalStats);
+            }
+        }
+
+        async function initCloudSystem() {
+            if (!db) {
+                saveLocalCache();
+                return;
+            }
+            const cfgRef = doc(db, 'system', 'config');
+            const cfgSnap = await getDoc(cfgRef);
+            if (!cfgSnap.exists()) {
+                await setDoc(cfgRef, { adminPass: adminSecret });
+            } else {
+                adminSecret = cfgSnap.data().adminPass || '0219';
+            }
+
+            const statsRef = doc(db, 'system', 'stats');
+            const statsSnap = await getDoc(statsRef);
+            if (!statsSnap.exists()) {
+                await setDoc(statsRef, globalStats);
+            } else {
+                globalStats = { opened: 0, spent: 0, won: 0, ...statsSnap.data() };
+            }
+
+            const casesRef = doc(db, 'system', 'cases');
+            const casesSnap = await getDoc(casesRef);
+            if (!casesSnap.exists()) {
+                await setDoc(casesRef, { list: DEFAULT_CASES });
+            } else if (Array.isArray(casesSnap.data().list) && casesSnap.data().list.length) {
+                casesDB = casesSnap.data().list;
+                activeCaseId = casesDB[0].id;
+            }
+
+            const promoSnap = await getDocs(collection(db, 'promos'));
+            if (promoSnap.empty) {
+                for (const p of DEFAULT_PROMOS) {
+                    await setDoc(doc(db, 'promos', p.code), p);
+                }
+            }
+            await loadAllPromosFromCloud();
+            await loadAllUsersFromCloud();
+
+            onSnapshot(collection(db, 'users'), (snapshot) => {
+                const updated = {};
+                snapshot.forEach(d => {
+                    const u = d.data();
+                    const uname = u.username || d.id;
+                    updated[uname] = {
+                        username: uname,
+                        password: u.password || '',
+                        balance: Number(u.balance || 0),
+                        inventory: Array.isArray(u.inventory) ? u.inventory : [],
+                        usedPromos: Array.isArray(u.usedPromos) ? u.usedPromos : [],
+                        lastBonusTime: Number(u.lastBonusTime || 0),
+                        lastDailyCaseTime: Number(u.lastDailyCaseTime || 0)
+                    };
+                });
+                usersDB = updated;
+                saveLocalCache();
+                if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                    renderAdminData();
+                }
+                if (currentUsername && usersDB[currentUsername]) {
+                    document.getElementById('user-balance').textContent = usersDB[currentUsername].balance.toLocaleString('uz-UZ');
+                }
+            });
+
+            onSnapshot(collection(db, 'promos'), (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => {
+                    const p = d.data();
+                    list.push({ code: (p.code || d.id).toUpperCase(), reward: Number(p.reward || 0) });
+                });
+                promosDB = list;
+                saveLocalCache();
+                if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                    renderAdminData();
+                }
+            });
         }
 
         function getCurrentUser() {
@@ -828,7 +880,7 @@
         }
 
         /* =========================================================
-           3. OVOZ EFFEKTLARI (WEB AUDIO API)
+           3. OVOZ EFFEKTLARI
         ========================================================= */
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -859,16 +911,16 @@
             });
         }
 
-        function toggleSound() {
+        window.toggleSound = function() {
             soundEnabled = !soundEnabled;
             document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
-            showToast(soundEnabled ? 'Ovoz yoqildi' : 'Ovoz o\'chirildi', 'info');
-        }
+            showToast(soundEnabled ? 'Ovoz yoqildi' : "Ovoz o'chirildi", 'info');
+        };
 
         /* =========================================================
            4. KIRISH VA RO'YXATDAN O'TISH (AUTH TIZIMI)
         ========================================================= */
-        function switchAuthTab(tab) {
+        window.switchAuthTab = function(tab) {
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const tabLogin = document.getElementById('tab-login-btn');
@@ -888,7 +940,7 @@
                 tabReg.className = 'py-2.5 text-sm font-bold rounded-xl bg-emerald-500 text-slate-950 transition';
                 tabLogin.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-400 hover:text-white transition';
             }
-        }
+        };
 
         function renderSavedAccounts() {
             const names = Object.keys(usersDB);
@@ -899,10 +951,9 @@
                 box.classList.add('hidden');
                 return;
             }
-
             box.classList.remove('hidden');
             list.innerHTML = names.map(name => `
-                <button type="button" onclick="fillLoginUsername('${name.replace(/'/g, "\\'")}')"
+                <button type="button" onclick="fillLoginUsername('${name.replace(/'/g, "\'")}')"
                     class="px-3 py-1.5 rounded-xl bg-[#0b0e17] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
                     <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px]">${name[0].toUpperCase()}</span>
                     ${name}
@@ -910,99 +961,117 @@
             `).join('');
         }
 
-        function fillLoginUsername(name) {
+        window.fillLoginUsername = function(name) {
             switchAuthTab('login');
             document.getElementById('login-username').value = name;
             document.getElementById('login-password').focus();
-        }
+        };
 
-        function handleRegister(e) {
+        window.handleRegister = async function(e) {
             e.preventDefault();
             const rawName = document.getElementById('reg-username').value.trim();
             const pass = document.getElementById('reg-password').value;
             const confirmPass = document.getElementById('reg-password-confirm').value;
             const errBox = document.getElementById('reg-error');
+            const btn = document.getElementById('reg-submit-btn');
 
+            errBox.classList.add('hidden');
             if (rawName.length < 2) {
-                errBox.textContent = 'Ism kamida 2 ta harfdan iborat bo\'lishi kerak!';
+                errBox.textContent = "Ism kamida 2 ta harfdan iborat bo'lishi kerak!";
                 errBox.classList.remove('hidden');
                 return;
             }
-
-            // Ism bandligini tekshirish (katta-kichik harfni hisobga olmasdan)
-            const exists = Object.keys(usersDB).some(u => u.toLowerCase() === rawName.toLowerCase());
-            if (exists) {
-                errBox.textContent = 'Bu ism allaqachon band! Boshqa ism tanlang yoki "Kirish" bo\'limidan kiring.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
             if (pass !== confirmPass) {
                 errBox.textContent = 'Parollar bir-biriga mos kelmadi!';
                 errBox.classList.remove('hidden');
                 return;
             }
 
-            usersDB[rawName] = {
-                username: rawName,
-                password: pass,
-                balance: 1000,
-                inventory: [],
-                usedPromos: [],
-                lastBonusTime: 0,
-                lastDailyCaseTime: 0
-            };
+            btn.disabled = true;
+            try {
+                await loadAllUsersFromCloud();
+                const exists = Object.keys(usersDB).some(u => u.toLowerCase() === rawName.toLowerCase());
+                if (exists) {
+                    errBox.textContent = 'Bu ism allaqachon band! Boshqa ism tanlang yoki "Kirish" bo'limidan kiring.'
+                    errBox.classList.remove('hidden');
+                    return;
+                }
 
-            currentUsername = rawName;
-            saveAllState();
-            document.getElementById('auth-overlay').classList.add('hidden');
-            refreshUI();
-            showToast(`Xush kelibsiz, ${rawName}! +1,000 🪙 bonus berildi.`, 'success');
-        }
+                const newUser = {
+                    username: rawName,
+                    password: pass,
+                    balance: 1000,
+                    inventory: [],
+                    usedPromos: [],
+                    lastBonusTime: 0,
+                    lastDailyCaseTime: 0,
+                    createdAt: Date.now()
+                };
 
-        function handleLogin(e) {
+                await syncUserToCloud(newUser);
+                currentUsername = rawName;
+                saveLocalCache();
+                document.getElementById('auth-overlay').classList.add('hidden');
+                refreshUI();
+                showToast(`Xush kelibsiz, ${rawName}! +1,000 🪙 bonus berildi.`, 'success');
+            } catch (err) {
+                errBox.textContent = "Serverga ulanishda xato: " + err.message;
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.handleLogin = async function(e) {
             e.preventDefault();
             const inputName = document.getElementById('login-username').value.trim();
             const inputPass = document.getElementById('login-password').value;
             const errBox = document.getElementById('login-error');
+            const btn = document.getElementById('login-submit-btn');
 
-            const matchedKey = Object.keys(usersDB).find(u => u.toLowerCase() === inputName.toLowerCase());
-            if (!matchedKey) {
-                errBox.textContent = 'Bunday ismli foydalanuvchi topilmadi. Avval ro\'yxatdan o\'ting!';
+            errBox.classList.add('hidden');
+            btn.disabled = true;
+            try {
+                await loadAllUsersFromCloud();
+                const matchedKey = Object.keys(usersDB).find(u => u.toLowerCase() === inputName.toLowerCase());
+                if (!matchedKey) {
+                    errBox.textContent = "Bunday ismli foydalanuvchi topilmadi. Avval ro'yxatdan o'ting!";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                if (usersDB[matchedKey].password !== inputPass) {
+                    errBox.textContent = "Parol noto'g'ri! Qaytadan urinib ko'ring.";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+
+                currentUsername = matchedKey;
+                saveLocalCache();
+                document.getElementById('auth-overlay').classList.add('hidden');
+                refreshUI();
+                showToast(`Xush kelibsiz, ${matchedKey}!`, 'success');
+            } catch (err) {
+                errBox.textContent = "Xatolik yuz berdi: " + err.message;
                 errBox.classList.remove('hidden');
-                return;
+            } finally {
+                btn.disabled = false;
             }
+        };
 
-            if (usersDB[matchedKey].password !== inputPass) {
-                errBox.textContent = 'Parol noto\'g\'ri! Qaytadan urinib ko\'ring.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            currentUsername = matchedKey;
-            saveAllState();
-            document.getElementById('auth-overlay').classList.add('hidden');
-            refreshUI();
-            showToast(`Xush kelibsiz, ${matchedKey}!`, 'success');
-        }
-
-        function logoutUser() {
+        window.logoutUser = function() {
             toggleProfileDropdown(false);
             currentUsername = null;
-            saveAllState();
+            saveLocalCache();
             document.getElementById('login-password').value = '';
             renderSavedAccounts();
             document.getElementById('auth-overlay').classList.remove('hidden');
-        }
+        };
 
-        function toggleProfileDropdown(forceState) {
+        window.toggleProfileDropdown = function(forceState) {
             const menu = document.getElementById('profile-dropdown');
-            if (typeof forceState === 'boolean') {
-                menu.classList.toggle('hidden', !forceState);
-            } else {
-                menu.classList.toggle('hidden');
-            }
-        }
+            if (typeof forceState === 'boolean') menu.classList.toggle('hidden', !forceState);
+            else menu.classList.toggle('hidden');
+        };
 
         document.addEventListener('click', (e) => {
             const dropdown = document.getElementById('profile-dropdown');
@@ -1012,20 +1081,17 @@
         });
 
         /* =========================================================
-           5. ASOSIY INTERFEYSNI YANGILASH VA NAVIGATSIYA
+           5. ASOSIY INTERFEYS VA NAVIGATSIYA
         ========================================================= */
-        function switchMainView(view) {
+        window.switchMainView = function(view) {
             ['cases', 'inventory', 'bonus'].forEach(v => {
                 document.getElementById(`view-${v}`).classList.add('hidden');
-                const navBtn = document.getElementById(`nav-${v}`);
-                navBtn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#161d30] text-slate-300 hover:text-white shrink-0 transition';
+                document.getElementById(`nav-${v}`).className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#161d30] text-slate-300 hover:text-white shrink-0 transition';
             });
-
             document.getElementById(`view-${view}`).classList.remove('hidden');
             document.getElementById(`nav-${view}`).className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shrink-0 transition';
-
             if (view === 'inventory') renderInventory();
-        }
+        };
 
         function refreshUI() {
             const user = getCurrentUser();
@@ -1034,7 +1100,6 @@
                 document.getElementById('auth-overlay').classList.remove('hidden');
                 return;
             }
-
             document.getElementById('auth-overlay').classList.add('hidden');
             document.getElementById('user-balance').textContent = user.balance.toLocaleString('uz-UZ');
             document.getElementById('header-username').textContent = user.username;
@@ -1062,18 +1127,15 @@
                     <div onclick="selectCase('${c.id}')"
                         class="cursor-pointer rounded-3xl p-5 border transition-all duration-200 flex flex-col justify-between relative overflow-hidden group
                         ${isSelected ? 'bg-[#172038] border-amber-500 shadow-lg shadow-amber-500/10' : 'bg-[#121829] border-slate-800 hover:border-slate-700'}">
-                        
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-lg bg-slate-800/90 text-slate-300 border border-slate-700">
                                 ${c.badge || 'Keys'}
                             </span>
                             ${isSelected ? '<span class="text-xs font-bold text-amber-400">● Tanlangan</span>' : ''}
                         </div>
-
                         <div class="w-28 h-24 mx-auto my-2 group-hover:scale-105 transition-transform">
                             ${getItemSVG(c.icon || 'gem', c.color || '#f59e0b')}
                         </div>
-
                         <div class="text-center mt-2">
                             <h3 class="text-base sm:text-lg font-black text-white">${c.name}</h3>
                             <div class="mt-3 py-2 px-4 rounded-xl font-extrabold text-sm inline-block
@@ -1086,7 +1148,7 @@
             }).join('');
         }
 
-        function selectCase(caseId) {
+        window.selectCase = function(caseId) {
             if (isSpinning) return;
             const found = casesDB.find(c => c.id === caseId) || casesDB[0];
             activeCaseId = found.id;
@@ -1096,7 +1158,6 @@
                 ? 'Bepul'
                 : `${found.price.toLocaleString('uz-UZ')} 🪙`;
 
-            // Keys ichidagi buyumlarni chiqarish
             const totalWeight = found.items.reduce((sum, item) => sum + Number(item.weight), 0);
             const contentsGrid = document.getElementById('case-contents-grid');
 
@@ -1106,19 +1167,16 @@
                 return `
                     <div class="rounded-2xl p-3 border ${r.border} flex flex-col items-center text-center relative">
                         <span class="self-end text-[10px] font-bold text-slate-400 bg-black/40 px-1.5 py-0.5 rounded-md">${chance}%</span>
-                        <div class="w-16 h-14 my-1">
-                            ${getItemSVG(item.svg, item.color)}
-                        </div>
+                        <div class="w-16 h-14 my-1">${getItemSVG(item.svg, item.color)}</div>
                         <p class="text-xs font-bold text-white line-clamp-1 mt-1">${item.name}</p>
                         <p class="text-xs font-extrabold text-amber-400 mt-0.5">${item.price.toLocaleString('uz-UZ')} 🪙</p>
                     </div>
                 `;
             }).join('');
 
-            // Ruletka lentasini boshlang'ich holatda to'ldirish
             populateRoulettePreview(found);
             renderCasesGrid();
-        }
+        };
 
         function populateRoulettePreview(caseObj) {
             const track = document.getElementById('roulette-track');
@@ -1150,7 +1208,7 @@
             return items[items.length - 1];
         }
 
-        function startSpin() {
+        window.startSpin = async function() {
             if (isSpinning) return;
             const user = getCurrentUser();
             if (!user) return;
@@ -1158,7 +1216,6 @@
             const caseObj = casesDB.find(c => c.id === activeCaseId);
             if (!caseObj) return;
 
-            // Bepul keys uchun 60 soniya tekshiruvi
             if (caseObj.price === 0) {
                 const elapsed = Math.floor((Date.now() - (user.lastDailyCaseTime || 0)) / 1000);
                 if (elapsed < 60) {
@@ -1170,7 +1227,6 @@
                 return;
             }
 
-            // Balansdan yechish
             if (caseObj.price === 0) {
                 user.lastDailyCaseTime = Date.now();
             } else {
@@ -1180,11 +1236,11 @@
             const wonItem = pickWeightedItem(caseObj.items);
             pendingWonItem = { ...wonItem, uid: Date.now() + Math.random() };
 
-            // Statistikani yangilash
             globalStats.opened += 1;
             globalStats.spent += caseObj.price;
             globalStats.won += wonItem.price;
-            saveAllState();
+            await syncUserToCloud(user);
+            await syncStatsToCloud();
             refreshUI();
 
             const fastOpen = document.getElementById('fast-open-checkbox').checked;
@@ -1193,7 +1249,6 @@
                 return;
             }
 
-            // Ruletka animatsiyasi
             isSpinning = true;
             document.getElementById('spin-btn').disabled = true;
 
@@ -1203,11 +1258,7 @@
             const strip = [];
 
             for (let i = 0; i < totalCards; i++) {
-                if (i === winIndex) {
-                    strip.push(wonItem);
-                } else {
-                    strip.push(pickWeightedItem(caseObj.items));
-                }
+                strip.push(i === winIndex ? wonItem : pickWeightedItem(caseObj.items));
             }
 
             track.style.transition = 'none';
@@ -1224,16 +1275,14 @@
                 `;
             }).join('');
 
-            // Karta kengligini dinamik hisoblash (mobil va desktop uchun aniq to'xtash)
             requestAnimationFrame(() => {
                 const firstCard = track.querySelector('.roulette-card');
                 const cardWidth = firstCard ? firstCard.offsetWidth : 128;
-                const gap = 12; // gap-3 = 12px
+                const gap = 12;
                 const containerWidth = track.parentElement.offsetWidth;
                 const randomOffset = (Math.random() - 0.5) * (cardWidth * 0.5);
                 const targetX = (winIndex * (cardWidth + gap)) - (containerWidth / 2) + (cardWidth / 2) + 16 + randomOffset;
 
-                // Tik-tik ovoz effekti
                 let tickCount = 0;
                 const tickTimer = setInterval(() => {
                     tickCount++;
@@ -1251,7 +1300,7 @@
                     finishSpin(wonItem);
                 }, 4350);
             });
-        }
+        };
 
         function finishSpin(wonItem) {
             playWinSound(wonItem.rarity);
@@ -1263,32 +1312,31 @@
             document.getElementById('win-item-art').innerHTML = getItemSVG(wonItem.svg, wonItem.color);
             document.getElementById('win-item-name').textContent = wonItem.name;
             document.getElementById('win-item-price').textContent = wonItem.price.toLocaleString('uz-UZ');
-
             document.getElementById('win-modal').classList.remove('hidden');
         }
 
-        function keepWonItem() {
+        window.keepWonItem = async function() {
             if (!pendingWonItem) return;
             const user = getCurrentUser();
             user.inventory.unshift(pendingWonItem);
             pendingWonItem = null;
-            saveAllState();
+            await syncUserToCloud(user);
             document.getElementById('win-modal').classList.add('hidden');
             refreshUI();
-            showToast('Buyum inventaringizga qo\'shildi!', 'success');
-        }
+            showToast("Buyum inventaringizga qo'shildi!", 'success');
+        };
 
-        function sellWonItem() {
+        window.sellWonItem = async function() {
             if (!pendingWonItem) return;
             const user = getCurrentUser();
             const price = pendingWonItem.price;
             user.balance += price;
             pendingWonItem = null;
-            saveAllState();
+            await syncUserToCloud(user);
             document.getElementById('win-modal').classList.add('hidden');
             refreshUI();
             showToast(`Buyum sotildi! +${price.toLocaleString('uz-UZ')} 🪙`, 'success');
-        }
+        };
 
         /* =========================================================
            7. INVENTAR BOSHQARUVI
@@ -1323,9 +1371,7 @@
                         <span class="self-start text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-black/40" style="color:${r.color}">
                             ${r.label}
                         </span>
-                        <div class="w-20 h-16 mx-auto my-2">
-                            ${getItemSVG(item.svg, item.color)}
-                        </div>
+                        <div class="w-20 h-16 mx-auto my-2">${getItemSVG(item.svg, item.color)}</div>
                         <div>
                             <p class="text-xs sm:text-sm font-bold text-white truncate">${item.name}</p>
                             <button onclick="sellInventoryItem(${idx})"
@@ -1338,29 +1384,29 @@
             }).join('');
         }
 
-        function sellInventoryItem(index) {
+        window.sellInventoryItem = async function(index) {
             const user = getCurrentUser();
             if (!user || !user.inventory[index]) return;
             const [sold] = user.inventory.splice(index, 1);
             user.balance += sold.price;
-            saveAllState();
+            await syncUserToCloud(user);
             refreshUI();
             showToast(`${sold.name} sotildi (+${sold.price} 🪙)`, 'success');
-        }
+        };
 
-        function sellAllItems() {
+        window.sellAllItems = async function() {
             const user = getCurrentUser();
             if (!user || user.inventory.length === 0) return;
             const total = user.inventory.reduce((sum, item) => sum + item.price, 0);
             user.balance += total;
             user.inventory = [];
-            saveAllState();
+            await syncUserToCloud(user);
             refreshUI();
             showToast(`Barcha buyumlar sotildi! +${total.toLocaleString('uz-UZ')} 🪙`, 'success');
-        }
+        };
 
         /* =========================================================
-           8. BEPUL BONUS VA PROMOKODLAR
+           8. BEPUL BONUS VA PROMOKODLAR (UMUMIY BAZA BILAN)
         ========================================================= */
         function startBonusTimer() {
             if (bonusInterval) clearInterval(bonusInterval);
@@ -1385,7 +1431,7 @@
             }, 1000);
         }
 
-        function claimFreeBonus() {
+        window.claimFreeBonus = async function() {
             const user = getCurrentUser();
             if (!user) return;
             const elapsed = Math.floor((Date.now() - (user.lastBonusTime || 0)) / 1000);
@@ -1395,18 +1441,19 @@
             }
             user.lastBonusTime = Date.now();
             user.balance += 150;
-            saveAllState();
+            await syncUserToCloud(user);
             refreshUI();
             playWinSound('rare');
-            showToast('+150 🪙 bepul bonus qo\'shildi!', 'success');
-        }
+            showToast("+150 🪙 bepul bonus qo'shildi!", 'success');
+        };
 
-        function redeemPromoCode(e) {
+        window.redeemPromoCode = async function(e) {
             e.preventDefault();
             const user = getCurrentUser();
             if (!user) return;
 
             const input = document.getElementById('promo-input');
+            const submitBtn = document.getElementById('promo-submit-btn');
             const code = input.value.trim().toUpperCase();
             if (!code) return;
 
@@ -1415,46 +1462,67 @@
                 return;
             }
 
-            const found = promosDB.find(p => p.code.toUpperCase() === code);
-            if (!found) {
-                showToast('Bunday promokod mavjud emas!', 'error');
-                return;
-            }
+            submitBtn.disabled = true;
+            try {
+                let found = null;
+                if (db) {
+                    const promoSnap = await getDoc(doc(db, 'promos', code));
+                    if (promoSnap.exists()) {
+                        found = promoSnap.data();
+                    }
+                } else {
+                    found = promosDB.find(p => p.code.toUpperCase() === code) || null;
+                }
 
-            user.usedPromos.push(code);
-            user.balance += Number(found.reward);
-            input.value = '';
-            saveAllState();
-            refreshUI();
-            playWinSound('legendary');
-            showToast(`Promokod faollashdi! +${found.reward.toLocaleString('uz-UZ')} 🪙`, 'success');
-        }
+                if (!found) {
+                    showToast('Bunday promokod mavjud emas!', 'error');
+                    return;
+                }
+
+                user.usedPromos.push(code);
+                user.balance += Number(found.reward);
+                input.value = '';
+                await syncUserToCloud(user);
+                refreshUI();
+                playWinSound('legendary');
+                showToast(`Promokod faollashdi! +${Number(found.reward).toLocaleString('uz-UZ')} 🪙`, 'success');
+            } catch (err) {
+                showToast("Promokodni tekshirishda xato: " + err.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        };
 
         /* =========================================================
-           9. QAT'IY HIMOYALANGAN ADMIN PANEL TIZIMI
+           9. ADMIN PANEL TIZIMI (UMUMIY BAZA BILAN)
         ========================================================= */
-        function openAdminAuthModal() {
+        window.openAdminAuthModal = function() {
             document.getElementById('admin-pass-input').value = '';
             document.getElementById('admin-pass-error').classList.add('hidden');
             document.getElementById('admin-auth-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
-        }
+        };
 
-        function closeAdminAuthModal() {
+        window.closeAdminAuthModal = function() {
             document.getElementById('admin-auth-modal').classList.add('hidden');
-        }
+        };
 
-        function verifyAdminPassword(e) {
+        window.verifyAdminPassword = async function(e) {
             e.preventDefault();
             const entered = document.getElementById('admin-pass-input').value;
-            const savedSecret = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
             const errEl = document.getElementById('admin-pass-error');
             const box = document.getElementById('admin-auth-box');
 
-            // Qat'iy tekshiruv: faqat saqlangan parol mos kelsagina kirishga ruxsat beriladi
-            if (entered === savedSecret) {
+            if (db) {
+                const cfgSnap = await getDoc(doc(db, 'system', 'config'));
+                if (cfgSnap.exists() && cfgSnap.data().adminPass) {
+                    adminSecret = cfgSnap.data().adminPass;
+                }
+            }
+
+            if (entered === adminSecret) {
                 closeAdminAuthModal();
-                openAdminPanel();
+                await openAdminPanel();
             } else {
                 errEl.classList.remove('hidden');
                 box.classList.remove('animate-shake');
@@ -1462,26 +1530,36 @@
                 box.classList.add('animate-shake');
                 playTone(150, 'sawtooth', 0.2, 0.1);
             }
-        }
+        };
 
-        function openAdminPanel() {
+        async function openAdminPanel() {
+            await loadAllUsersFromCloud();
+            await loadAllPromosFromCloud();
             renderAdminData();
             switchAdminTab('stats');
             document.getElementById('admin-panel-modal').classList.remove('hidden');
         }
 
-        function closeAdminPanel() {
-            document.getElementById('admin-panel-modal').classList.add('hidden');
-        }
+        window.manualRefreshAdmin = async function() {
+            await loadAllUsersFromCloud();
+            await loadAllPromosFromCloud();
+            renderAdminData();
+            showToast("Ma'lumotlar bazadan yangilandi!", 'success');
+        };
 
-        function switchAdminTab(tab) {
+        window.closeAdminPanel = function() {
+            document.getElementById('admin-panel-modal').classList.add('hidden');
+        };
+
+        window.switchAdminTab = function(tab) {
             ['stats', 'cases', 'promos', 'users', 'security'].forEach(t => {
                 document.getElementById(`admin-sec-${t}`).classList.add('hidden');
                 document.getElementById(`atab-${t}`).className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 shrink-0';
             });
             document.getElementById(`admin-sec-${tab}`).classList.remove('hidden');
             document.getElementById(`atab-${tab}`).className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shrink-0';
-        }
+            renderAdminData();
+        };
 
         function renderAdminData() {
             const user = getCurrentUser();
@@ -1493,7 +1571,7 @@
                 document.getElementById('admin-target-user').textContent = `${user.username} (${user.balance} 🪙)`;
             }
 
-            // Keyslar ro'yxati
+            // Keyslar
             const casesList = document.getElementById('admin-cases-list');
             casesList.innerHTML = casesDB.map((c, cIdx) => `
                 <div class="bg-[#161d30] border border-slate-800 p-4 rounded-2xl space-y-3">
@@ -1524,7 +1602,7 @@
                 </div>
             `).join('');
 
-            // Promokodlar ro'yxati
+            // Promokodlar
             const promosList = document.getElementById('admin-promos-list');
             promosList.innerHTML = promosDB.map((p, idx) => `
                 <div class="bg-[#161d30] border border-slate-800 p-3.5 rounded-2xl flex items-center justify-between">
@@ -1538,67 +1616,69 @@
                 </div>
             `).join('');
 
-            // Foydalanuvchilar ro'yxati
+            // Foydalanuvchilar
+            const allUsers = Object.values(usersDB);
+            document.getElementById('admin-users-count-badge').textContent = `Jami: ${allUsers.length} ta`;
             const usersList = document.getElementById('admin-users-list');
-            usersList.innerHTML = Object.values(usersDB).map(u => `
+            usersList.innerHTML = allUsers.length ? allUsers.map(u => `
                 <div class="bg-[#161d30] border border-slate-800 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <p class="font-extrabold text-white text-sm">${u.username} ${u.username === currentUsername ? '<span class="text-xs text-emerald-400">(Siz)</span>' : ''}</p>
-                        <p class="text-xs text-slate-400">Balans: <span class="text-amber-400 font-bold">${u.balance.toLocaleString('uz-UZ')} 🪙</span> • Inventar: ${u.inventory.length} ta</p>
+                        <p class="text-xs text-slate-400">Balans: <span class="text-amber-400 font-bold">${Number(u.balance || 0).toLocaleString('uz-UZ')} 🪙</span> • Inventar: ${(u.inventory || []).length} ta</p>
                     </div>
-                    <button onclick="adminGiveUserBonus('${u.username.replace(/'/g, "\\'")}', 5000)"
+                    <button onclick="adminGiveUserBonus('${u.username.replace(/'/g, "\'")}', 5000)"
                         class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
                         +5,000 🪙 berish
                     </button>
                 </div>
-            `).join('');
+            `).join('') : `<p class="text-xs text-slate-400">Hozircha ro'yxatdan o'tgan foydalanuvchilar yo'q.</p>`;
         }
 
-        function adminAdjustBalance(amount) {
+        window.adminAdjustBalance = async function(amount) {
             const user = getCurrentUser();
             if (!user) return;
             user.balance = Math.max(0, user.balance + amount);
-            saveAllState();
+            await syncUserToCloud(user);
             refreshUI();
             renderAdminData();
             showToast(`Balans yangilandi: ${user.balance.toLocaleString('uz-UZ')} 🪙`, 'success');
-        }
+        };
 
-        function adminSetExactBalance() {
+        window.adminSetExactBalance = async function() {
             const user = getCurrentUser();
             const val = Number(document.getElementById('admin-custom-balance').value);
             if (!user || isNaN(val) || val < 0) return;
             user.balance = Math.floor(val);
-            saveAllState();
+            await syncUserToCloud(user);
             refreshUI();
             renderAdminData();
             showToast(`Yangi balans o'rnatildi: ${user.balance.toLocaleString('uz-UZ')} 🪙`, 'success');
-        }
+        };
 
-        function adminGiveUserBonus(username, amount) {
+        window.adminGiveUserBonus = async function(username, amount) {
             if (!usersDB[username]) return;
-            usersDB[username].balance += amount;
-            saveAllState();
+            usersDB[username].balance = Number(usersDB[username].balance || 0) + amount;
+            await syncUserToCloud(usersDB[username]);
             refreshUI();
             renderAdminData();
             showToast(`${username} hisobiga +${amount} 🪙 qo'shildi!`, 'success');
-        }
+        };
 
-        function adminUpdateCasePrice(cIdx, newPrice) {
+        window.adminUpdateCasePrice = async function(cIdx, newPrice) {
             casesDB[cIdx].price = Math.max(0, Number(newPrice) || 0);
-            saveAllState();
+            await syncCasesToCloud();
             refreshUI();
             showToast('Keys narxi yangilandi!', 'success');
-        }
+        };
 
-        function adminUpdateItemWeight(cIdx, iIdx, newWeight) {
+        window.adminUpdateItemWeight = async function(cIdx, iIdx, newWeight) {
             casesDB[cIdx].items[iIdx].weight = Math.max(1, Number(newWeight) || 1);
-            saveAllState();
+            await syncCasesToCloud();
             refreshUI();
             showToast('Tushish ehtimoli yangilandi!', 'success');
-        }
+        };
 
-        function adminCreateCase(e) {
+        window.adminCreateCase = async function(e) {
             e.preventDefault();
             const name = document.getElementById('new-case-name').value.trim();
             const price = Math.max(0, Number(document.getElementById('new-case-price').value) || 0);
@@ -1614,64 +1694,77 @@
                 items: [
                     { name: 'Kumush Yutuq', price: Math.round(price * 0.5) || 50, rarity: 'common', weight: 45, svg: 'gem', color: '#94a3b8' },
                     { name: 'Noyob Qurol', price: Math.round(price * 1.2) || 150, rarity: 'rare', weight: 30, svg: 'pistol', color: '#3b82f6' },
-                    { name: 'Epik Tig\'', price: Math.round(price * 2.5) || 400, rarity: 'epic', weight: 17, svg: 'knife', color: '#a855f7' },
+                    { name: "Epik Tig'", price: Math.round(price * 2.5) || 400, rarity: 'epic', weight: 17, svg: 'knife', color: '#a855f7' },
                     { name: 'Afsonaviy Bulbul', price: Math.round(price * 6) || 1000, rarity: 'legendary', weight: 8, svg: 'bird', color: '#f59e0b' }
                 ]
             });
 
             document.getElementById('new-case-name').value = '';
             document.getElementById('new-case-price').value = '';
-            saveAllState();
+            await syncCasesToCloud();
             refreshUI();
             renderAdminData();
             showToast(`"${name}" keysi yaratildi!`, 'success');
-        }
+        };
 
-        function adminDeleteCase(cIdx) {
+        window.adminDeleteCase = async function(cIdx) {
             if (casesDB.length <= 1) return;
             casesDB.splice(cIdx, 1);
             activeCaseId = casesDB[0].id;
-            saveAllState();
+            await syncCasesToCloud();
             refreshUI();
             renderAdminData();
-            showToast('Keys o\'chirildi.', 'info');
-        }
+            showToast("Keys o'chirildi.", 'info');
+        };
 
-        function adminCreatePromo(e) {
+        window.adminCreatePromo = async function(e) {
             e.preventDefault();
             const code = document.getElementById('new-promo-code').value.trim().toUpperCase();
             const reward = Math.max(1, Number(document.getElementById('new-promo-reward').value) || 100);
             if (!code) return;
 
-            promosDB.push({ code, reward });
+            if (db) {
+                await setDoc(doc(db, 'promos', code), { code, reward });
+                await loadAllPromosFromCloud();
+            } else {
+                const idx = promosDB.findIndex(p => p.code === code);
+                if (idx >= 0) promosDB[idx] = { code, reward };
+                else promosDB.push({ code, reward });
+                saveLocalCache();
+            }
+
             document.getElementById('new-promo-code').value = '';
             document.getElementById('new-promo-reward').value = '';
-            saveAllState();
             renderAdminData();
-            showToast(`${code} promokodi qo'shildi!`, 'success');
-        }
+            showToast(`${code} promokodi umumiy bazaga saqlandi!`, 'success');
+        };
 
-        function adminDeletePromo(idx) {
-            promosDB.splice(idx, 1);
-            saveAllState();
+        window.adminDeletePromo = async function(idx) {
+            const target = promosDB[idx];
+            if (!target) return;
+            if (db) {
+                await deleteDoc(doc(db, 'promos', target.code));
+                await loadAllPromosFromCloud();
+            } else {
+                promosDB.splice(idx, 1);
+                saveLocalCache();
+            }
             renderAdminData();
-            showToast('Promokod o\'chirildi.', 'info');
-        }
+            showToast("Promokod o'chirildi.", 'info');
+        };
 
-        // Admin Parolni o'zgartirish (o'zgartirilgandan so'ng FAQAT yangi parol ishlaydi!)
-        function adminChangePassword(e) {
+        window.adminChangePassword = async function(e) {
             e.preventDefault();
             const oldPass = document.getElementById('sec-old-pass').value;
             const newPass = document.getElementById('sec-new-pass').value;
             const confirmPass = document.getElementById('sec-confirm-pass').value;
-            const currentSecret = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
 
-            if (oldPass !== currentSecret) {
-                showToast('Amaldagi admin parol noto\'g\'ri kiritildi!', 'error');
+            if (oldPass !== adminSecret) {
+                showToast("Amaldagi admin parol noto'g'ri kiritildi!", 'error');
                 return;
             }
             if (newPass.length < 4) {
-                showToast('Yangi parol kamida 4 ta belgidan iborat bo\'lsin!', 'error');
+                showToast("Yangi parol kamida 4 ta belgidan iborat bo'lsin!", 'error');
                 return;
             }
             if (newPass !== confirmPass) {
@@ -1679,15 +1772,19 @@
                 return;
             }
 
-            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, newPass);
+            adminSecret = newPass;
+            saveLocalCache();
+            if (db) {
+                await setDoc(doc(db, 'system', 'config'), { adminPass: newPass }, { merge: true });
+            }
             document.getElementById('sec-old-pass').value = '';
             document.getElementById('sec-new-pass').value = '';
             document.getElementById('sec-confirm-pass').value = '';
-            showToast('Admin paroli muvaffaqiyatli o\'zgartirildi! Endi faqat yangi parol ishlaydi.', 'success');
-        }
+            showToast("Admin paroli muvaffaqiyatli o'zgartirildi!", 'success');
+        };
 
         /* =========================================================
-           10. JONLI LENTA VA BILDIRISHNOMALAR (TOAST)
+           10. JONLI LENTA VA BILDIRISHNOMALAR
         ========================================================= */
         const BOT_NAMES = ['Sardor_01', 'Bekzod', 'JasurVIP', 'Azizbek', 'Diyor', 'Malika', 'Shoxrux', 'Javohir'];
 
@@ -1746,8 +1843,10 @@
         /* =========================================================
            11. SAHIFA YUKLANGANDA ISHGA TUSHIRISH
         ========================================================= */
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             initLiveTicker();
+            refreshUI();
+            await initCloudSystem();
             refreshUI();
         });
     </script>
