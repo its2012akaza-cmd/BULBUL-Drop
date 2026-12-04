@@ -443,15 +443,22 @@
                     <!-- Edit Existing Case Weights -->
                     <div class="bg-[#0b0f19] border border-slate-800 p-4 rounded-2xl space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-sm font-extrabold text-white">Keys Tushish Foizlarini (Omad) O'zgartirish</h4>
-                            <select id="adminCaseSelect" onchange="renderAdminCaseEditor()" class="px-3 py-2 rounded-xl bg-[#090c14] border border-slate-700 text-xs text-white font-bold">
-                                <!-- Options populated by JS -->
-                            </select>
+                            <h4 class="text-sm font-extrabold text-white">Keys Tushish Foizlarini (Omad) va Narxini O'zgartirish</h4>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="adminCaseSelect" onchange="renderAdminCaseEditor()" class="px-3 py-2 rounded-xl bg-[#090c14] border border-slate-700 text-xs text-white font-bold">
+                                    <!-- Options populated by JS -->
+                                </select>
+                                <button onclick="deleteSelectedAdminCase()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold text-xs">🗑️ Keysni O'chirish</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 bg-[#090c14] p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400 font-bold">Keys narxi (tanga):</span>
+                            <input id="adminCasePriceInput" type="number" class="w-32 px-2.5 py-1 rounded bg-[#141a29] border border-slate-700 text-xs text-amber-400 font-bold">
                         </div>
                         <div id="adminCaseItemsEditor" class="space-y-2">
                             <!-- Item weight inputs -->
                         </div>
-                        <button onclick="saveAdminCaseWeights()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">O'zgarishlarni Saqlash</button>
+                        <button onclick="saveAdminCaseWeights()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">O'zgarishlarni Barchaga Saqlash</button>
                     </div>
                 </div>
 
@@ -889,30 +896,66 @@
                 if (!auth.currentUser) return;
                 cloudReady = true;
 
-                // 1. Listen to Global Config (cases, promos, adminPass, stats, liveDrops)
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_config', 'main');
-                onSnapshot(configDocRef, async (snap) => {
+                // 1. Listen to Global Settings (adminPass, stats, liveDrops)
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
+                onSnapshot(settingsDocRef, async (snap) => {
                     if (snap.exists()) {
                         const data = snap.data();
                         if (data.adminPass) adminSecretPass = data.adminPass;
-                        if (Array.isArray(data.cases) && data.cases.length > 0) casesDB = data.cases;
-                        if (Array.isArray(data.promos) && data.promos.length > 0) promosDB = data.promos;
                         if (data.stats) globalStats = data.stats;
                         if (Array.isArray(data.liveDrops) && data.liveDrops.length > 0) liveDrops = data.liveDrops;
                         refreshUI();
                     } else {
-                        await setDoc(configDocRef, {
+                        await setDoc(settingsDocRef, {
                             adminPass: adminSecretPass,
-                            cases: casesDB,
-                            promos: promosDB,
                             stats: globalStats,
                             liveDrops: liveDrops
                         });
                     }
-                }, (err) => console.warn("Config snapshot error:", err));
+                }, (err) => console.warn("Settings snapshot error:", err));
 
-                // 2. Listen to All Users in Real-Time
-                const usersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bulbul_users');
+                // 2. Listen to All Cases in Real-Time (cases collection)
+                const casesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'cases');
+                onSnapshot(casesColRef, async (snapshot) => {
+                    if (snapshot.empty) {
+                        // Seed default 18 cases to Firestore once
+                        for (let i = 0; i < DEFAULT_CASES.length; i++) {
+                            const c = { ...DEFAULT_CASES[i], order: i };
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cases', c.id), c);
+                        }
+                    } else {
+                        const loadedCases = [];
+                        snapshot.forEach((docSnap) => {
+                            loadedCases.push(docSnap.data());
+                        });
+                        loadedCases.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                        casesDB = loadedCases;
+                        if (!document.getElementById('adminPanelModal').classList.contains('hidden')) {
+                            populateAdminCaseSelect();
+                        }
+                        refreshUI();
+                    }
+                }, (err) => console.warn("Cases snapshot error:", err));
+
+                // 3. Listen to All Global Promos in Real-Time (promos collection)
+                const promosColRef = collection(db, 'artifacts', appId, 'public', 'data', 'promos');
+                onSnapshot(promosColRef, async (snapshot) => {
+                    if (snapshot.empty) {
+                        for (const p of DEFAULT_PROMOS) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'promos', p.code.toLowerCase()), p);
+                        }
+                    } else {
+                        const loadedPromos = [];
+                        snapshot.forEach((docSnap) => {
+                            loadedPromos.push(docSnap.data());
+                        });
+                        promosDB = loadedPromos;
+                        renderAdminPromos();
+                    }
+                }, (err) => console.warn("Promos snapshot error:", err));
+
+                // 4. Listen to All Users in Real-Time (users collection)
+                const usersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
                 onSnapshot(usersColRef, (snapshot) => {
                     snapshot.forEach((docSnap) => {
                         const u = docSnap.data();
@@ -939,16 +982,32 @@
         async function saveGlobalConfig() {
             if (!cloudReady || !db || !auth.currentUser) return;
             try {
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_config', 'main');
-                await setDoc(configDocRef, {
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
+                await setDoc(settingsDocRef, {
                     adminPass: adminSecretPass,
-                    cases: casesDB,
-                    promos: promosDB,
                     stats: globalStats,
                     liveDrops: liveDrops.slice(0, 15)
                 }, { merge: true });
             } catch (e) {
-                console.warn("Save config error:", e);
+                console.warn("Save settings error:", e);
+            }
+        }
+
+        async function saveCaseToCloud(caseObj) {
+            if (!cloudReady || !db || !auth.currentUser || !caseObj) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cases', caseObj.id), caseObj, { merge: true });
+            } catch (e) {
+                console.warn("Save case error:", e);
+            }
+        }
+
+        async function savePromoToCloud(promoObj) {
+            if (!cloudReady || !db || !auth.currentUser || !promoObj) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'promos', promoObj.code.toLowerCase()), promoObj, { merge: true });
+            } catch (e) {
+                console.warn("Save promo error:", e);
             }
         }
 
@@ -958,7 +1017,7 @@
             usersMap[key] = userObj;
             if (!cloudReady || !db || !auth.currentUser) return;
             try {
-                const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_users', key);
+                const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', key);
                 await setDoc(userDocRef, userObj, { merge: true });
             } catch (e) {
                 console.warn("Save user error:", e);
@@ -991,7 +1050,7 @@
             // Check cloud directly if available
             if (cloudReady && db && auth.currentUser) {
                 try {
-                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_users', key));
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', key));
                     if (snap.exists()) return showToast('Bu ism allaqachon band! Boshqa ism tanlang.', 'error');
                 } catch (err) {}
             } else if (usersMap[key]) {
@@ -1026,7 +1085,7 @@
             let foundUser = usersMap[key];
             if (!foundUser && cloudReady && db && auth.currentUser) {
                 try {
-                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_users', key));
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', key));
                     if (snap.exists()) foundUser = snap.data();
                 } catch (err) {}
             }
@@ -1107,6 +1166,12 @@
             const filtered = activeCaseFilter === 'all'
                 ? casesDB
                 : casesDB.filter(c => c.category === activeCaseFilter);
+
+            const classicCount = casesDB.filter(c => c.category === 'classic').length;
+            const vipCount = casesDB.filter(c => c.category === 'vip').length;
+            document.getElementById('filterAllBtn').textContent = `Barchasi (${casesDB.length})`;
+            document.getElementById('filterClassicBtn').textContent = `Klassik Keyslar (${classicCount})`;
+            document.getElementById('filterVipBtn').textContent = `👑 O'ta Qimmat VIP Yashiklar (${vipCount})`;
 
             grid.innerHTML = filtered.map(c => {
                 const isEmperor = c.id === 'vip_case_12_emperor';
@@ -1418,7 +1483,7 @@
 
             document.getElementById('promoInput').value = '';
             await saveUserToCloud(currentUser);
-            await saveGlobalConfig();
+            await savePromoToCloud(promo);
             refreshUI();
             showToast(`Promokod faollashtirildi! +${formatNumber(promo.reward)} 🪙`, 'success');
         };
@@ -1556,7 +1621,7 @@
             delete usersMap[key];
             if (cloudReady && db && auth.currentUser) {
                 try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bulbul_users', key));
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', key));
                 } catch (e) {}
             }
             renderAdminUsers();
@@ -1567,7 +1632,9 @@
         // Admin Case & Probability Editor
         function populateAdminCaseSelect() {
             const sel = document.getElementById('adminCaseSelect');
+            const prevVal = sel.value;
             sel.innerHTML = casesDB.map(c => `<option value="${c.id}">${c.name} (${formatNumber(c.price)} 🪙)</option>`).join('');
+            if (prevVal && casesDB.some(c => c.id === prevVal)) sel.value = prevVal;
             renderAdminCaseEditor();
         }
 
@@ -1575,6 +1642,7 @@
             const caseId = document.getElementById('adminCaseSelect').value;
             const c = casesDB.find(x => x.id === caseId);
             if (!c) return;
+            document.getElementById('adminCasePriceInput').value = c.price;
             const container = document.getElementById('adminCaseItemsEditor');
             container.innerHTML = c.items.map((it, idx) => `
                 <div class="flex items-center justify-between gap-2 bg-[#090c14] p-2.5 rounded-xl border border-slate-800">
@@ -1591,13 +1659,30 @@
             const caseId = document.getElementById('adminCaseSelect').value;
             const c = casesDB.find(x => x.id === caseId);
             if (!c) return;
+            const newPrice = parseInt(document.getElementById('adminCasePriceInput').value);
+            if (!isNaN(newPrice) && newPrice >= 0) c.price = newPrice;
             c.items.forEach((it, idx) => {
                 const val = parseFloat(document.getElementById(`itemWeight_${idx}`).value);
                 if (!isNaN(val) && val >= 0) it.weight = val;
             });
-            await saveGlobalConfig();
+            await saveCaseToCloud(c);
+            populateAdminCaseSelect();
             refreshUI();
-            showToast('Keys ehtimolliklari saqlandi!', 'success');
+            showToast('Keys sozlamalari barcha foydalanuvchilar uchun saqlandi!', 'success');
+        };
+
+        window.deleteSelectedAdminCase = async () => {
+            const caseId = document.getElementById('adminCaseSelect').value;
+            if (!caseId || casesDB.length <= 1) return showToast('Kamida 1 ta keys qolishi kerak!', 'error');
+            casesDB = casesDB.filter(c => c.id !== caseId);
+            if (cloudReady && db && auth.currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cases', caseId));
+                } catch (e) {}
+            }
+            populateAdminCaseSelect();
+            refreshUI();
+            showToast('Keys barcha foydalanuvchilardan o\'chirildi!', 'info');
         };
 
         window.createCustomCase = async () => {
@@ -1605,8 +1690,9 @@
             const price = parseInt(document.getElementById('newCasePrice').value);
             if (!name || isNaN(price) || price < 0) return showToast('Nom va narxni to\'g\'ri kiriting!', 'error');
 
-            casesDB.push({
+            const newCase = {
                 id: 'custom_' + Date.now(),
+                order: casesDB.length,
                 category: price >= 15000 ? 'vip' : 'classic',
                 name: name,
                 price: price,
@@ -1620,19 +1706,22 @@
                     { name: 'Afsonaviy Yutuq', price: Math.round(price * 6), rarity: 'legendary', weight: 1.2, svg: 'bird', color: '#f59e0b' },
                     { name: 'Super Jekpot', price: Math.round(price * 15), rarity: 'ancient', weight: 0.3, svg: 'crown', color: '#ef4444' }
                 ]
-            });
+            };
+
+            casesDB.push(newCase);
 
             document.getElementById('newCaseName').value = '';
             document.getElementById('newCasePrice').value = '';
-            await saveGlobalConfig();
+            await saveCaseToCloud(newCase);
             populateAdminCaseSelect();
             refreshUI();
-            showToast('Yangi keys muvaffaqiyatli yaratildi!', 'success');
+            showToast('Yangi keys yaratildi va barcha foydalanuvchilarga qo\'shildi!', 'success');
         };
 
         // Admin Global Promos
         function renderAdminPromos() {
             const list = document.getElementById('adminPromosList');
+            if (!list) return;
             list.innerHTML = promosDB.map((p, idx) => `
                 <div class="flex items-center justify-between bg-[#0b0f19] border border-slate-800 p-3 rounded-xl">
                     <div>
@@ -1651,18 +1740,24 @@
             const limit = parseInt(document.getElementById('newPromoLimit').value) || 100;
 
             if (!code || isNaN(reward) || reward <= 0) return showToast('Kod va mukofotni to\'g\'ri kiriting!', 'error');
-            promosDB.push({ code, reward, maxUses: limit, usedCount: 0 });
+            const newPromo = { code, reward, maxUses: limit, usedCount: 0 };
+            promosDB.push(newPromo);
 
             document.getElementById('newPromoCode').value = '';
             document.getElementById('newPromoReward').value = '';
-            await saveGlobalConfig();
+            await savePromoToCloud(newPromo);
             renderAdminPromos();
             showToast(`Umumiy promokod "${code}" yaratildi!`, 'success');
         };
 
         window.deleteGlobalPromo = async (idx) => {
+            const target = promosDB[idx];
             promosDB.splice(idx, 1);
-            await saveGlobalConfig();
+            if (target && cloudReady && db && auth.currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'promos', target.code.toLowerCase()));
+                } catch (e) {}
+            }
             renderAdminPromos();
             showToast('Promokod o\'chirildi', 'info');
         };
