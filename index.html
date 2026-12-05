@@ -1048,6 +1048,7 @@
             foundUser.lastSeen = Date.now();
             currentUser = foundUser;
             await saveUserToCloud(currentUser);
+            localStorage.setItem('bulbul_drop_user', JSON.stringify(currentUser));
             document.getElementById('authModal').classList.add('hidden');
             refreshUI();
             showToast(`Qaytganingiz bilan, ${currentUser.username}!`, 'success');
@@ -1060,6 +1061,7 @@
                 await saveUserToCloud(currentUser);
             }
             currentUser = null;
+            localStorage.removeItem('bulbul_drop_user');
             document.getElementById('authModal').classList.remove('hidden');
         };
 
@@ -1707,6 +1709,12 @@
         // ==================== STARTUP ====================
         window.addEventListener('DOMContentLoaded', () => {
             refreshUI();
+            const savedUser = JSON.parse(localStorage.getItem('bulbul_drop_user') || 'null');
+    if (savedUser) {
+      currentUser = { ...savedUser, online: true, lastSeen: Date.now() };
+      document.getElementById('authModal')?.classList.add('hidden');
+      refreshUI();
+    }
             initCloudSync();
         });
     </script>
